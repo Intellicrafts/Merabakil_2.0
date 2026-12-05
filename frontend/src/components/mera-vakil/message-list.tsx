@@ -32,6 +32,10 @@ interface MessageListProps {
   onReadAloudToggle?: (messageId: string, content: string) => void;
   onReadAloudStop?: () => void;
   caseId?: string | null;
+  /** The conversation id — keeps the order of matched advocates stable when the client changes details. */
+  sessionId?: string | null;
+  /** The client booked the booking card in this message. */
+  onProposalBooked?: (messageId: string, status: "confirmed" | "requested") => void;
   onRetry?: (messageId: string) => void;
 }
 
@@ -53,6 +57,8 @@ export function MessageList({
   onReadAloudToggle,
   onReadAloudStop,
   caseId,
+  sessionId,
+  onProposalBooked,
   onRetry,
 }: MessageListProps) {
   const { t } = useTranslation();
@@ -197,6 +203,8 @@ export function MessageList({
               onReadAloudToggle={onReadAloudToggle}
               onReadAloudStop={onReadAloudStop}
               caseId={caseId}
+              sessionId={sessionId}
+              onProposalBooked={onProposalBooked}
               onRetry={onRetry}
               question={questionByAssistantId.get(msg.id)}
               streamingStatus={

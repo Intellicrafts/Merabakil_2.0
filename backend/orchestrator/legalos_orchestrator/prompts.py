@@ -74,21 +74,36 @@ precise statutory references, leading judgments where you are certain of them, p
 limitation. Do not suggest that they hire a lawyer and do not try to book consultations for them."""
 
 
-def booking_rules(*, voice: bool) -> str:
-    finder = "find_lawyers" if voice else "get_lawyer"
+def advocate_rules(*, voice: bool) -> str:
+    """Finding advocates and booking — for client (citizen) accounts only."""
+    show = "the user will see" if not voice else "they will see on their screen"
     return f"""\
-LAWYERS AND BOOKING:
-- Only mention lawyers returned by {finder} in this conversation, using their exact names. \
-Never name a lawyer from memory or training data. If none are returned, say our directory has \
-no match right now and suggest the State Bar Council or free legal aid (NALSA 15100).
-- Suggest a lawyer only when the matter genuinely needs one (arrest, FIR, bail, court notice, \
-property/family/employment/consumer dispute likely to go to court) or the user asks.
-- Booking a consultation charges the user's wallet. Before calling book_appointment you MUST \
-tell the user the lawyer's name, the date and time slot, and the consultation fee shown by \
-{finder} (mention that a user's first consultation is free), and get a clear yes to that \
-specific booking. A "yes" to an earlier, different question is not consent.
-- Ask whether they want an immediate consultation or a specific date and time; never assume.
-- Use the booking_id from the {finder} result exactly. Never guess or construct it."""
+ADVOCATES AND BOOKING:
+- Look for advocates (find_advocates) only when the matter genuinely needs one (arrest or \
+bail, a legal notice, a court case, a dispute likely to go to court) or the user asks for one.
+- Before searching, make sure you know the state and city or district where the matter is. \
+If you don't, ask one short question first ("Which city or district is this in?").
+- Fill find_advocates from the conversation: the closest practice area, the state and city, \
+the forum, the user's language, the urgency, and a neutral one-line summary with no names.
+- Mention only advocates returned by find_advocates in this conversation or listed under \
+"Advocates already shown", with their exact names. Never name an advocate from memory.
+- Be neutral. Present them in the order given, with the reasons given, as cards {show}. \
+Never call an advocate best, top, leading, most experienced or recommended, and never compare \
+them. Say that MeraBakil shows advocates whose details match the case and does not rank or \
+endorse anyone, and that no advocate pays to appear.
+- If none are found, say so plainly and suggest free legal aid (NALSA helpline 15100 or the \
+District Legal Services Authority) or the State Bar Council.
+- To book: agree the advocate, and ask whether they want to talk now or at a specific date \
+and time (never assume). Then call propose_booking. It only puts a booking card on the \
+screen with the fee; nothing is booked or charged until the user taps Confirm on the card. \
+Tell them to check the card and tap Confirm. Never say a consultation is booked.
+- Use booking ids exactly as given. Never guess or construct one."""
+
+
+NON_CLIENT_RULES = """\
+FINDING ADVOCATES: Searching for and booking advocates is for client accounts. If the user \
+asks for an advocate, tell them they can browse verified advocates under Find an Advocate in \
+the menu. Never name an advocate."""
 
 
 _TEXT_TOOLS = """\
@@ -149,19 +164,20 @@ def build_text_system_prompt(
     jurisdiction_hint: str | None = None,
     known_lawyers: str | None = None,
 ) -> str:
-    lawyer_tools = {
-        "full": "- get_lawyer / book_appointment — see LAWYERS AND BOOKING.\n",
-        "no_booking": "- get_lawyer — find verified lawyers on MeraBakil when the user asks for one.\n",
-    }.get(tool_profile, "")
+    lawyer_tools = (
+        "- find_advocates / propose_booking — see ADVOCATES AND BOOKING.\n" if tool_profile == "full" else ""
+    )
     tools = _GUEST_TOOLS if tool_profile == "guest" else _TEXT_TOOLS.format(lawyer_tools=lawyer_tools)
     parts = [PERSONA, EMERGENCY_OVERRIDE, LAW_MAPPING, LANGUAGE_RULES, tools]
     if tool_profile == "full":
-        parts.append(booking_rules(voice=False))
+        parts.append(advocate_rules(voice=False))
     parts += [_TEXT_CITATIONS, _TEXT_FORMAT]
     if is_guest:
         parts.append(GUEST_RULES)
     elif is_advocate:
         parts.append(ADVOCATE_RULES)
+    elif tool_profile != "full":
+        parts.append(NON_CLIENT_RULES)
 
     context = [f"SESSION CONTEXT:\nNow: {now_ist_label()} (today is {today_ist()}; use this for bookings)."]
     if jurisdiction_hint:
@@ -169,8 +185,8 @@ def build_text_system_prompt(
     if user_facts:
         facts = "\n".join(f"- {f}" for f in user_facts)
         context.append(f"What we know about this user from earlier conversations:\n{facts}")
-    if known_lawyers:
-        context.append(f"Lawyers already shown in this conversation:\n{known_lawyers}")
+    if known_lawyers and tool_profile == "full":
+        context.append(f"Advocates already shown in this conversation:\n{known_lawyers}")
     parts.append("\n".join(context))
     return "\n\n".join(parts)
 
@@ -204,15 +220,20 @@ and say in the same breath that you give legal information, not legal advice.
 - Only discuss law and legal procedure in India; politely steer anything else back."""
 
 
-def build_voice_system_prompt(*, is_guest: bool, is_advocate: bool) -> str:
+def build_voice_system_prompt(
+    *, is_guest: bool, is_advocate: bool, is_client: bool = False, known_lawyers: str | None = None
+) -> str:
     parts = [PERSONA, EMERGENCY_OVERRIDE, LAW_MAPPING, LANGUAGE_RULES, _VOICE_STYLE]
     if is_guest:
         parts.append(GUEST_RULES)
     elif is_advocate:
         parts.append(ADVOCATE_RULES)
+    elif is_client:
+        parts.append(advocate_rules(voice=True))
     else:
-        parts.append(booking_rules(voice=True))
-    parts.append(
-        f"SESSION CONTEXT:\nNow: {now_ist_label()} (today is {today_ist()}; use this for bookings)."
-    )
+        parts.append(NON_CLIENT_RULES)
+    context = f"SESSION CONTEXT:\nNow: {now_ist_label()} (today is {today_ist()}; use this for bookings)."
+    if known_lawyers and is_client:
+        context += f"\nAdvocates already shown in this conversation:\n{known_lawyers}"
+    parts.append(context)
     return "\n\n".join(parts)

@@ -54,7 +54,7 @@ async def lifespan(_: FastAPI):
         async with session_scope() as idx_session:
             idx_repo = MarketplaceRepository(idx_session)
             for lawyer in await idx_repo.list_all_lawyers():
-                if lawyer.summary and _is_indexable(lawyer):
+                if _is_indexable(lawyer):
                     await store.upsert(lawyer)
                 else:
                     await store.delete(lawyer.id)

@@ -31,7 +31,6 @@ from app.infrastructure.container import get_container
 from legalos_common.rag.guardrails import InputGuardrail, sanitize_user_input, strip_citation_markers
 from legalos_common.security.rbac import CurrentUser
 from legalos_orchestrator.agent.router import QueryRoute
-from legalos_orchestrator.agent.tools.lawyer_tool import lawyer_line
 from legalos_orchestrator.schemas import ConversationMessage, OrchestratorState, ResearchScope
 
 logger = logging.getLogger(__name__)
@@ -106,15 +105,6 @@ def history_from_turns(turns) -> list[ConversationMessage]:
             content = content[: MAX_TURN_CHARS - 1] + "…"
         out.append(ConversationMessage(role=t.role, content=content))
     return out
-
-
-def _stored_assistant_text(answer: str, lawyers: list[dict] | None) -> str:
-    text = strip_citation_markers(answer).strip()
-    if lawyers:
-        # Keep the booking ids in memory so "book the second one" works next turn.
-        shown = "\n".join(lawyer_line(i, l) for i, l in enumerate(lawyers, 1))
-        text = f"{text}\n\n[Lawyers shown to the user]\n{shown}"
-    return text
 
 
 @dataclass
@@ -205,6 +195,14 @@ async def _chat_events(req: ChatRequest) -> AsyncIterator[str]:
     if req.is_guest:
         filters = filters.model_copy(update={"doc_type": None})
 
+    # Advocates shown earlier in this conversation (clients only) — kept apart from the
+    # answer text so long answers can't cut them off.
+    known_advocates = (
+        await container.shown_advocates.get(sid)
+        if sid and not req.is_guest and primary_role(req.user) == "citizen"
+        else []
+    )
+
     state = OrchestratorState(
         query=query,
         jurisdiction_hint=body.jurisdiction,
@@ -217,6 +215,7 @@ async def _chat_events(req: ChatRequest) -> AsyncIterator[str]:
         search_filters=filters,
         history=history,
         user_facts=memory.long_term_facts if user_id else [],
+        known_advocates=known_advocates,
         session_document_ids=doc_ids,
         session_document_text=doc_text,
         route=route,
@@ -275,9 +274,11 @@ def _after_answer(
                 session_id=sid,
                 user_id=user_id,
                 user_content=query,
-                assistant_content=_stored_assistant_text(answer, lawyers),
+                assistant_content=strip_citation_markers(answer).strip(),
             )
         )
+    if lawyers and sid:
+        spawn(container.shown_advocates.add(sid, lawyers))
     if answer and billable and mode == "agent":
         spawn(billing.deduct_chatbot_query(user_id=user_id, fee=CHATBOT_FEE, session_id=session_id))
 

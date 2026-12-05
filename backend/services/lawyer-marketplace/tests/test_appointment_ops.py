@@ -32,13 +32,13 @@ def test_list_contains_only_seeded_verified_advocate(client: TestClient) -> None
 
 
 def test_match_uses_same_verified_catalog(client: TestClient) -> None:
-    rows = client.post(
+    body = client.post(
         "/api/v1/lawyers/match",
         headers=_auth("citizen"),
         json={"practice_areas": ["Criminal"], "city": "Delhi", "limit": 3},
     ).json()
-    assert len(rows) == 1
-    assert rows[0]["id"] == str(PRIYA_LAWYER_ID)
+    assert [a["id"] for a in body["advocates"]] == [str(PRIYA_LAWYER_ID)]
+    assert body["case"]["practice_area"] == "Criminal" and body["case"]["state"] == "Delhi"
 
 
 def test_book_verified_and_both_inboxes(client: TestClient) -> None:

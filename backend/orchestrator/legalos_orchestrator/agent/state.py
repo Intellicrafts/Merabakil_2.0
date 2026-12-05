@@ -11,7 +11,7 @@ class LegalAgentState(MessagesState):
     messages     — LangGraph-managed message list (add_messages reducer from MessagesState)
     run_id       — key into the per-run SourceRegistry (agent/registry.py) where tools
                    record sources, lawyers and bookings with stable citation numbers
-    tool_profile — which tools the model may call: "full" | "no_booking" | "research"
+    tool_profile — which tools the model may call: "full" | "research" | "guest"
     iterations   — count of agent→LLM calls made so far
     session_id / user_id — request context propagated from OrchestratorState
     search_filters       — SearchFilters forwarded to the KB tool (stored as object)
@@ -25,4 +25,6 @@ class LegalAgentState(MessagesState):
     user_id: Optional[str]
     search_filters: Optional[object]  # legalos_common.rag.filters.SearchFilters
     user_token: Optional[str]
+    # Advocates shown earlier in this conversation (booking ids) — propose_booking accepts them.
+    known_advocate_ids: Optional[list]
     iterations: int

@@ -30,6 +30,9 @@ import type {
   WalletTransactionList,
   LawyerMatchResult,
   VerifyResult,
+  AdvocateMatchResult,
+  BookingQuote,
+  MatchedCase,
 } from "@/lib/types";
 import type {
   ActivityLogPage,
@@ -1328,16 +1331,24 @@ export async function fetchMarketplaceLawyers(params: {
   return rows;
 }
 
-export async function matchMarketplaceLawyers(body: {
-  practice_areas: string[];
-  city?: string;
-  limit?: number;
-}): Promise<RankedMarketplaceLawyer[]> {
-  return apiFetch<RankedMarketplaceLawyer[]>(`${marketplaceServiceUrl()}/api/v1/lawyers/match`, {
+/** Advocates who fit a case (the "Change" sheet re-runs Saarthi's match with corrected details). */
+export async function matchAdvocates(
+  caseProfile: Partial<MatchedCase> & { summary?: string },
+  options: { seed?: string | null; limit?: number } = {},
+): Promise<AdvocateMatchResult> {
+  return apiFetch<AdvocateMatchResult>(`${marketplaceServiceUrl()}/api/v1/lawyers/match`, {
     method: "POST",
     headers: authHeaders(),
-    body: JSON.stringify(body),
+    body: JSON.stringify({ case: caseProfile, seed: options.seed ?? null, limit: options.limit ?? 3 }),
   });
+}
+
+/** What this client would pay to book this advocate (their first consultation is free). */
+export async function getBookingQuote(lawyerId: string): Promise<BookingQuote> {
+  return apiFetch<BookingQuote>(
+    `${marketplaceServiceUrl()}/api/v1/appointments/quote?lawyer_id=${encodeURIComponent(lawyerId)}`,
+    { headers: authHeaders() },
+  );
 }
 
 export async function bookAppointment(body: {

@@ -33,7 +33,7 @@ from legalos_orchestrator.agent.router import QueryRoute
 from legalos_orchestrator.agent.state import LegalAgentState
 from legalos_orchestrator.agent.tools.booking_tool import build_book_appointment_tool
 from legalos_orchestrator.agent.tools.kb_tool import build_kb_tool, format_kb_sources
-from legalos_orchestrator.agent.tools.lawyer_tool import build_lawyer_tool
+from legalos_orchestrator.agent.tools.lawyer_tool import advocate_line, build_lawyer_tool
 from legalos_orchestrator.agent.tools.web_tool import build_web_tool
 from legalos_orchestrator.ports import LLMPort, RetrieverPort, SpecialistPort
 from legalos_orchestrator.prompts import (
@@ -85,7 +85,7 @@ def tool_profile_for(state: OrchestratorState) -> str:
         return "guest"
     if state.user_role == "citizen":
         return "full"
-    return "no_booking"
+    return "research"  # advocates, firms, enterprise, admins: no advocate search or booking
 
 
 def _user_message(state: OrchestratorState, legal_sources: str | None = None) -> HumanMessage:
@@ -141,6 +141,7 @@ def _build_agent_state(
             is_advocate=state.user_role in ("advocate", "law_firm"),
             user_facts=state.user_facts or None,
             jurisdiction_hint=state.jurisdiction_hint,
+            known_lawyers="\n".join(advocate_line(i, a) for i, a in enumerate(state.known_advocates, 1)) or None,
         )
     )
     history = [
@@ -158,6 +159,7 @@ def _build_agent_state(
         user_id=state.user_id,
         search_filters=state.search_filters if not state.search_filters.is_empty() else None,
         user_token=state.user_token,
+        known_advocate_ids=[str(a.get("id")) for a in state.known_advocates if a.get("id")],
         iterations=0,
     )
 
@@ -295,10 +297,10 @@ class LegalOrchestrator:
                 after_tool = True
                 if "knowledge_base" in name:
                     yield _sse("status", {"stage": "research", "message": "Searching Indian law…"})
-                elif "get_lawyer" in name:
-                    yield _sse("status", {"stage": "lawyer", "message": "Finding matching lawyers…"})
-                elif "book_appointment" in name:
-                    yield _sse("status", {"stage": "booking", "message": "Booking your consultation…"})
+                elif "find_advocates" in name:
+                    yield _sse("status", {"stage": "lawyer", "message": "Finding advocates for your case…"})
+                elif "propose_booking" in name:
+                    yield _sse("status", {"stage": "booking", "message": "Preparing the booking details…"})
                 elif "web" in name:
                     yield _sse("status", {"stage": "web", "message": "Checking recent developments…"})
             elif kind == "on_tool_end":
@@ -389,10 +391,13 @@ class LegalOrchestrator:
             payload = result.model_dump(mode="json")
             payload["mode"] = "agent"
             specialist: dict = {}
-            if registry.lawyers:
+            # A search that found nobody still shows its card: what was searched, legal aid, and Change.
+            if registry.lawyers or registry.case:
                 specialist["lawyers"] = registry.lawyers
-            if registry.appointment:
-                specialist["appointment"] = registry.appointment
+                specialist["case"] = registry.case
+                specialist["match_scope"] = registry.match_scope
+            if registry.booking_proposal:
+                specialist["booking_proposal"] = registry.booking_proposal
             if specialist:
                 payload["specialist_payload"] = specialist
             yield _sse("citations", payload)

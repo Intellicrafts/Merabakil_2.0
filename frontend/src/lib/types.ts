@@ -251,6 +251,78 @@ export interface LawyerProfile {
   photo_url?: string | null;
 }
 
+/** Why an advocate fits a case — facts only (practice area, place, court, language). */
+export interface MatchReason {
+  kind: "area" | "location" | "court" | "language";
+  value: string;
+  /** area: exact | related · location: city | state | other | unknown */
+  level?: string | null;
+}
+
+/** The client's case as matched (normalised to the shared practice-area list). */
+export interface MatchedCase {
+  practice_area: string | null;
+  sub_issue: string;
+  state: string | null;
+  city: string | null;
+  forum: string | null;
+  language: string | null;
+  urgency: string | null;
+}
+
+/** Closest location among the advocates shown; "none" when nobody fits. */
+export type MatchScope = "city" | "state" | "unknown" | "other" | "none";
+
+/** An advocate shown for a case: no score, no "recommended" flag — just facts and reasons. */
+export interface AdvocateMatch {
+  id: string;
+  slug?: string | null;
+  full_name: string;
+  bar_council_id: string | null;
+  practice_areas: string[];
+  jurisdictions: string[];
+  city: string;
+  location_state: string;
+  languages: string[];
+  years_experience: number;
+  hourly_rate: number | null;
+  is_verified: boolean;
+  photo_url?: string | null;
+  bio: string;
+  location_match: string;
+  reasons: MatchReason[];
+  reasons_text: string;
+}
+
+export interface AdvocateMatchResult {
+  case: MatchedCase;
+  scope: MatchScope;
+  advocates: AdvocateMatch[];
+}
+
+/** A booking Saarthi prepared — the client checks it and taps Confirm; nothing is booked until then. */
+export interface BookingProposal {
+  lawyer_id: string;
+  lawyer_name: string;
+  date: string;
+  time_slot: string;
+  matter_summary: string;
+  citizen_name: string;
+  fee: number | null;
+  first_free: boolean;
+  amount_due: number | null;
+  /** Saved with the chat once the client booked it, so Confirm is never offered twice. */
+  booked?: "confirmed" | "requested" | null;
+}
+
+export interface BookingQuote {
+  lawyer_id: string;
+  lawyer_name: string;
+  fee: number;
+  first_free: boolean;
+  amount_due: number;
+}
+
 export interface LawyerMatchResult {
   id: string;
   slug?: string;

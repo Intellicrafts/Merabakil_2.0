@@ -6,6 +6,7 @@ import { FileDown, Loader2, Moon, PanelRight, Sun } from "lucide-react";
 
 import { BackButton } from "@/components/layout/back-button";
 import { BookingDialog } from "@/components/lawyer-marketplace/booking-dialog";
+import { toProfile } from "@/components/mera-vakil/advocate-match-model";
 import { EmptyState } from "@/components/mera-vakil/empty-state";
 import { SaarthiDisclaimerBanner } from "@/components/mera-vakil/saarthi-disclaimer-banner";
 import { InputDock } from "@/components/mera-vakil/input-dock";
@@ -80,7 +81,13 @@ import {
   type ChatConversation,
   type ChatMessage,
 } from "@/lib/conversations";
-import type { DraftPayload, LawyerMatchResult, LawyerProfile, ResearchResponse } from "@/lib/types";
+import type {
+  AdvocateMatchResult,
+  BookingProposal,
+  DraftPayload,
+  LawyerProfile,
+  ResearchResponse,
+} from "@/lib/types";
 
 const ContextPanel = dynamic(
   () =>
@@ -602,7 +609,11 @@ export default function MeraVakilPage() {
     setLastExtractedTurnCount(0);
   }
 
-  function handleVoiceConversationEnd(messages: VoiceMessage[], lawyers: LawyerMatchResult[]) {
+  function handleVoiceConversationEnd(
+    messages: VoiceMessage[],
+    matches: AdvocateMatchResult | null,
+    proposal: BookingProposal | null,
+  ) {
     if (messages.length === 0) return;
     const chatMessages: ChatMessage[] = messages.map((m) => ({
       id: m.id,
@@ -610,8 +621,15 @@ export default function MeraVakilPage() {
       content: m.content,
       createdAt: new Date().toISOString(),
     }));
-    // Attach lawyer results to the last assistant message so LawyerRecommendationPanel renders
-    if (lawyers.length > 0) {
+    // Advocates found (and a booking card not yet confirmed) stay with the last answer in the chat.
+    const specialist: Record<string, unknown> = {};
+    if (matches) {
+      specialist.lawyers = matches.advocates;
+      specialist.case = matches.case;
+      specialist.match_scope = matches.scope;
+    }
+    if (proposal) specialist.booking_proposal = proposal;
+    if (Object.keys(specialist).length > 0) {
       const lastAssistantIdx = [...chatMessages].reverse().findIndex((m) => m.role === "assistant");
       if (lastAssistantIdx !== -1) {
         const idx = chatMessages.length - 1 - lastAssistantIdx;
@@ -639,7 +657,7 @@ export default function MeraVakilPage() {
               overall: 1,
             },
             trace: [],
-            specialist_payload: { lawyers },
+            specialist_payload: specialist,
             disclaimer: "",
           } satisfies ResearchResponse,
         };
@@ -1310,6 +1328,27 @@ export default function MeraVakilPage() {
     readAloud.stop();
   }, [readAloud]);
 
+  // Saved with the conversation, so a booking card never offers Confirm again (on any device).
+  const handleProposalBooked = useCallback((messageId: string, status: "confirmed" | "requested") => {
+    const mark = (m: ChatMessage): ChatMessage => {
+      const proposal = m.research?.specialist_payload?.booking_proposal as BookingProposal | undefined;
+      if (m.id !== messageId || !m.research || !proposal) return m;
+      return {
+        ...m,
+        research: {
+          ...m.research,
+          specialist_payload: { ...m.research.specialist_payload, booking_proposal: { ...proposal, booked: status } },
+        },
+      };
+    };
+    setActiveConversation((prev) => (prev ? { ...prev, messages: prev.messages.map(mark) } : prev));
+    const stored = loadConversations().find((c) => c.messages.some((m) => m.id === messageId));
+    if (stored) {
+      upsertConversation({ ...stored, messages: stored.messages.map(mark) });
+      setConversations(loadConversations());
+    }
+  }, []);
+
   function toggleTheme() {
     const next = !dark;
     setDark(next);
@@ -1328,25 +1367,6 @@ export default function MeraVakilPage() {
     } finally {
       setExportingReport(false);
     }
-  }
-
-  function matchResultToProfile(lawyer: LawyerMatchResult): LawyerProfile {
-    return {
-      id: lawyer.id,
-      slug: lawyer.slug,
-      full_name: lawyer.full_name,
-      bar_council_id: lawyer.bar_council_id ?? "",
-      practice_areas: lawyer.practice_areas,
-      city: lawyer.city ?? lawyer.jurisdictions[0] ?? "India",
-      jurisdictions: lawyer.jurisdictions,
-      languages: lawyer.languages,
-      years_experience: lawyer.years_experience,
-      rating: lawyer.rating,
-      review_count: lawyer.rating_count,
-      verified: lawyer.is_verified,
-      hourly_rate_inr: lawyer.hourly_rate,
-      bio: lawyer.summary,
-    };
   }
 
   const hasMessages = (activeConversation?.messages.length ?? 0) > 0;
@@ -1371,7 +1391,7 @@ export default function MeraVakilPage() {
           sessionId={activeConversation?.id ?? null}
           conversationMessages={activeConversation?.messages}
           onConversationEnd={handleVoiceConversationEnd}
-          onBookLawyer={FEATURES.BOOKING ? (lawyer) => setVoiceBookingLawyer(matchResultToProfile(lawyer)) : undefined}
+          onBookLawyer={FEATURES.BOOKING ? (advocate) => setVoiceBookingLawyer(toProfile(advocate)) : undefined}
         />
       )}
 
@@ -1505,6 +1525,8 @@ export default function MeraVakilPage() {
               onReadAloudToggle={handleReadAloudToggle}
               onReadAloudStop={handleReadAloudStop}
               caseId={draftCaseId}
+              sessionId={sessionId}
+              onProposalBooked={handleProposalBooked}
             />
           )}
 

@@ -6,7 +6,7 @@ import { AnalyticsEvents, track } from "@/lib/analytics";
 import { ensureFreshToken, fetchGuestVoiceToken, GuestLimitError } from "@/lib/api";
 import { rafUpdateIntervalMs } from "@/lib/perf";
 import { researchServiceUrl } from "@/lib/service-urls";
-import type { LawyerMatchResult } from "@/lib/types";
+import type { AdvocateMatchResult, BookingProposal } from "@/lib/types";
 
 export type VoiceBotState = "idle" | "listening" | "thinking" | "speaking";
 
@@ -14,15 +14,6 @@ export interface VoiceMessage {
   id: string;
   role: "user" | "assistant";
   content: string;
-}
-
-export interface VoiceBookedAppointment {
-  id: string;
-  lawyer_name: string;
-  date: string;
-  time_slot: string;
-  status: string;
-  matter_summary: string;
 }
 
 export function isVoiceBotSupported(): boolean {
@@ -68,9 +59,11 @@ export interface UseVoiceBotResult {
   amplitude: number;
   permissionDenied: boolean;
   voiceMessages: VoiceMessage[];
-  lawyerResults: LawyerMatchResult[];
-  lastBooking: VoiceBookedAppointment | null;
-  dismissLastBooking: () => void;
+  /** Advocates found for the user's case during this voice session (latest search). */
+  advocateMatches: AdvocateMatchResult | null;
+  /** A booking card the user still has to confirm on screen. */
+  bookingProposal: BookingProposal | null;
+  dismissProposal: () => void;
   startListening: () => void;
   interrupt: () => void;
   stop: () => void;
@@ -118,8 +111,8 @@ export function useVoiceBot({
   const [amplitude, setAmplitude]       = useState(0);
   const [permissionDenied, setPermission] = useState(false);
   const [voiceMessages, setVoiceMessages] = useState<VoiceMessage[]>([]);
-  const [lawyerResults, setLawyerResults] = useState<LawyerMatchResult[]>([]);
-  const [lastBooking, setLastBooking]   = useState<VoiceBookedAppointment | null>(null);
+  const [advocateMatches, setAdvocateMatches] = useState<AdvocateMatchResult | null>(null);
+  const [bookingProposal, setBookingProposal] = useState<BookingProposal | null>(null);
   const [errorKind, setErrorKind]       = useState<VoiceErrorKind>(null);
   const [needsGesture, setNeedsGesture] = useState(false);
   const [secondsLeft, setSecondsLeft]   = useState<number | null>(null);
@@ -447,8 +440,10 @@ export function useVoiceBot({
         try {
           const msg = JSON.parse(e.data as string) as {
             type: string; value?: string; text?: string; message?: string; role?: string;
-            lawyers?: LawyerMatchResult[];
-            appointment?: VoiceBookedAppointment;
+            case?: AdvocateMatchResult["case"];
+            scope?: AdvocateMatchResult["scope"];
+            advocates?: AdvocateMatchResult["advocates"];
+            proposal?: BookingProposal;
           };
           switch (msg.type) {
             case "ready":
@@ -493,15 +488,13 @@ export function useVoiceBot({
                 setTranscript(msg.text);
               }
               break;
-            case "lawyer_results":
-              if (msg.lawyers?.length) {
-                setLawyerResults(msg.lawyers);
+            case "advocate_matches":
+              if (msg.case && msg.scope) {
+                setAdvocateMatches({ case: msg.case, scope: msg.scope, advocates: msg.advocates ?? [] });
               }
               break;
-            case "appointment_booked":
-              if (msg.appointment) {
-                setLastBooking(msg.appointment);
-              }
+            case "booking_proposal":
+              if (msg.proposal) setBookingProposal(msg.proposal);
               break;
             case "error":
               setErrorKind("unavailable");
@@ -547,8 +540,8 @@ export function useVoiceBot({
       setNeedsGesture(false);
       setTranscript("");
       setVoiceMessages([]);
-      setLawyerResults([]);
-      setLastBooking(null);
+      setAdvocateMatches(null);
+      setBookingProposal(null);
       connectRef.current();
     } else {
       stop();
@@ -584,7 +577,7 @@ export function useVoiceBot({
     playCtxRef.current = null;
   }, [stop]);
 
-  const dismissLastBooking = useCallback(() => setLastBooking(null), []);
+  const dismissProposal = useCallback(() => setBookingProposal(null), []);
   const retry = useCallback(() => {
     reconnectAttemptsRef.current = 0;
     setErrorKind(null);
@@ -598,9 +591,9 @@ export function useVoiceBot({
     amplitude,
     permissionDenied,
     voiceMessages,
-    lawyerResults,
-    lastBooking,
-    dismissLastBooking,
+    advocateMatches,
+    bookingProposal,
+    dismissProposal,
     startListening: connect,
     interrupt,
     stop,

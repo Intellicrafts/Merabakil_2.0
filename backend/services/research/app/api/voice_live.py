@@ -7,13 +7,13 @@ Architecture:
                                    tool calls:
                                    legal_search     → container.retriever (user's token)
                                    web_search       → search_web_text()
-                                   find_lawyers     → marketplace (members)
-                                   book_appointment → marketplace (citizens, fee confirmed)
+                                   find_advocates   → marketplace /match (citizens)
+                                   propose_booking  → fee quote only (citizens; the client taps Confirm)
 
 Browser → server: {"type":"context","messages":[…],"session_id":"…"} within 3s of
 "ready"; binary 16 kHz PCM; {"type":"interrupt"}.
-Server → browser: ready, state, transcript, interrupted, lawyer_results,
-appointment_booked, error, guest_ended; binary 24 kHz PCM.
+Server → browser: ready, state, transcript, interrupted, advocate_matches,
+booking_proposal, error, guest_ended; binary 24 kHz PCM.
 Close codes: 4001 bad/used token, 4029 rate limited, 4090 guest time cap,
 4402 insufficient balance, 4408 member session cap.
 """
@@ -46,7 +46,8 @@ from legalos_common.rag.guardrails import sanitize_user_input
 from legalos_common.security.jwt import TokenType, decode_token
 from legalos_common.security.rate_limit import check_rate_limit
 from legalos_common.security.rbac import GUEST_ROLE, CurrentUser
-from legalos_orchestrator.agent.tools.lawyer_tool import format_fee
+from legalos_orchestrator.agent.tools.booking_tool import fee_words
+from legalos_orchestrator.agent.tools.lawyer_tool import PRACTICE_AREAS, advocate_line, format_matches
 from legalos_orchestrator.prompts import build_voice_system_prompt, today_ist
 
 _SSL_CTX = ssl.create_default_context(cafile=certifi.where())
@@ -95,65 +96,63 @@ _WEB_SEARCH = {
         "required": ["query"],
     },
 }
-_FIND_LAWYERS = {
-    "name": "find_lawyers",
+_FIND_ADVOCATES = {
+    "name": "find_advocates",
     "description": (
-        "Find verified lawyers on MeraBakil for the user's matter. Only when the matter "
-        "needs professional representation or the user asks for a lawyer."
+        "Find verified advocates on MeraBakil who handle this kind of case where the user is. Only "
+        "when the matter needs an advocate or the user asks for one. Ask for the state and city first "
+        "if you don't know them."
     ),
     "parameters": {
         "type": "object",
         "properties": {
-            "practice_areas": {
+            "practice_area": {"type": "string", "description": f"The closest of: {PRACTICE_AREAS}."},
+            "state_name": {"type": "string", "description": "Indian state or UT where the matter is, e.g. 'Haryana'."},
+            "city": {"type": "string", "description": "City or district, e.g. 'Gurugram'. Empty if unknown."},
+            "forum": {
                 "type": "string",
-                "description": "Comma-separated practice areas, e.g. 'Criminal Law,Bail'.",
+                "description": "district, high_court, supreme_court, consumer, tribunal or police; empty if unclear.",
             },
-            "jurisdictions": {
-                "type": "string",
-                "description": "Comma-separated states or cities; empty if unknown.",
-            },
-            "limit": {"type": "integer", "description": "Number of lawyers (1–5, default 3)."},
+            "language": {"type": "string", "description": "The language the user is speaking, e.g. 'Hindi'."},
+            "urgency": {"type": "string", "description": "immediate, soon or normal."},
+            "sub_issue": {"type": "string", "description": "A few words, e.g. 'security deposit not returned'."},
+            "case_summary": {"type": "string", "description": "One neutral sentence about the matter, no names."},
         },
-        "required": ["practice_areas"],
+        "required": ["practice_area"],
     },
 }
-_BOOK_APPOINTMENT = {
-    "name": "book_appointment",
+_PROPOSE_BOOKING = {
+    "name": "propose_booking",
     "description": (
-        "Book a paid consultation with a lawyer returned by find_lawyers. Only after you "
-        "told the user the lawyer's name, the date and time slot and the fee, and they "
-        "explicitly agreed to that booking."
+        "Show the user a booking card on screen for an advocate from find_advocates. It does NOT book "
+        "or charge: the user taps Confirm on the card. Use after they chose the advocate and said "
+        "whether they want to talk now or at a specific date and time."
     ),
     "parameters": {
         "type": "object",
         "properties": {
-            "lawyer_id": {"type": "string", "description": "The booking_id UUID from find_lawyers, copied exactly."},
+            "lawyer_id": {"type": "string", "description": "The booking_id from find_advocates, copied exactly."},
             "date": {"type": "string", "description": "YYYY-MM-DD (today's date is in the session context)."},
             "time_slot": {
                 "type": "string",
-                "description": "'Immediate' only if the user asked for right now, else e.g. '10:00 AM'.",
+                "description": "'Immediate' only if the user wants to talk right now, else e.g. '10:00 AM'.",
             },
-            "matter_summary": {"type": "string", "description": "One-sentence summary of the matter (min 10 chars)."},
-            "user_confirmed_fee": {
-                "type": "boolean",
-                "description": "True only if the user explicitly agreed to this lawyer, slot and the fee you stated.",
-            },
+            "matter_summary": {"type": "string", "description": "One sentence about the matter, no names."},
             "citizen_name": {"type": "string", "description": "User's name if they said it, else empty."},
         },
-        "required": ["lawyer_id", "date", "time_slot", "matter_summary", "user_confirmed_fee"],
+        "required": ["lawyer_id", "date", "time_slot", "matter_summary"],
     },
 }
 
 
 def _tools_for(*, is_guest: bool, role: str) -> list[dict]:
-    if is_guest:
+    # Only clients find advocates and get booking cards.
+    if is_guest or role != "citizen":
         return [_LEGAL_SEARCH, _WEB_SEARCH]
-    if role != "citizen":
-        return [_LEGAL_SEARCH, _WEB_SEARCH, _FIND_LAWYERS]
-    return [_LEGAL_SEARCH, _WEB_SEARCH, _FIND_LAWYERS, _BOOK_APPOINTMENT]
+    return [_LEGAL_SEARCH, _WEB_SEARCH, _FIND_ADVOCATES, _PROPOSE_BOOKING]
 
 
-def _setup_msg(*, voice: str, model: str, is_guest: bool, role: str) -> dict:
+def _setup_msg(*, voice: str, model: str, is_guest: bool, role: str, known: list[dict] | None = None) -> dict:
     return {
         "setup": {
             "model": f"models/{model}",
@@ -166,7 +165,10 @@ def _setup_msg(*, voice: str, model: str, is_guest: bool, role: str) -> dict:
             "output_audio_transcription": {},
             "system_instruction": {
                 "parts": [{"text": build_voice_system_prompt(
-                    is_guest=is_guest, is_advocate=role in ("advocate", "law_firm")
+                    is_guest=is_guest,
+                    is_advocate=role in ("advocate", "law_firm"),
+                    is_client=not is_guest and role == "citizen",
+                    known_lawyers="\n".join(advocate_line(i, a) for i, a in enumerate(known or [], 1)) or None,
                 )}]
             },
             "tools": [{"function_declarations": _tools_for(is_guest=is_guest, role=role)}],
@@ -218,98 +220,72 @@ async def _run_web_search(query: str, num_results: int, tavily_key: str) -> str:
     return "\n\n---\n\n".join(f"{r.title}\n{(r.snippet or '')[:400]}" for r in results)
 
 
-def _parse_csv(value: str) -> list[str]:
-    return [v.strip() for v in (value or "").split(",") if v.strip()]
-
-
-async def _run_find_lawyers(
-    practice_areas: list[str], jurisdictions: list[str], limit: int, marketplace_url: str
-) -> tuple[str, list[dict]]:
+async def _run_find_advocates(args: dict, *, token: str, seed: str | None, marketplace_url: str) -> tuple[str, dict]:
+    body = {
+        "case": {
+            "practice_area": args.get("practice_area") or None, "state": args.get("state_name") or None,
+            "city": args.get("city") or None, "forum": args.get("forum") or None,
+            "language": args.get("language") or None, "urgency": args.get("urgency") or None,
+            "sub_issue": args.get("sub_issue") or None, "summary": args.get("case_summary") or None,
+        },
+        "seed": seed,
+        "limit": 3,
+    }
     try:
         async with httpx.AsyncClient(timeout=10) as client:
             resp = await client.post(
-                f"{marketplace_url}/api/v1/lawyers/match",
-                json={"practice_areas": practice_areas, "jurisdictions": jurisdictions, "limit": limit},
+                f"{marketplace_url}/api/v1/lawyers/match", json=body, headers={"Authorization": f"Bearer {token}"}
             )
             resp.raise_for_status()
-            lawyers = [l for l in resp.json() if l.get("is_verified")]
+            result: dict = resp.json()
     except Exception as exc:
-        logger.warning("voice_find_lawyers_error error=%s", type(exc).__name__)
-        return "The lawyer directory is unavailable right now. Please try again shortly.", []
-
-    if not lawyers:
-        return (
-            "No matching verified lawyers in our directory for this matter. Suggest the State "
-            "Bar Council or free legal aid on 15100.",
-            [],
-        )
-    blocks = []
-    for i, l in enumerate(lawyers, 1):
-        areas = ", ".join((l.get("practice_areas") or [])[:3])
-        blocks.append(
-            f"{i}. {l.get('full_name', '')} — {areas} — {l.get('years_experience', 0)} yrs — "
-            f"fee: {format_fee(l)} [booking_id:{l.get('id', '')}]"
-        )
-    return (
-        "Verified lawyers from our directory:\n"
-        + "\n".join(blocks)
-        + "\nBefore booking, tell the user the name, slot and fee and get a clear yes.",
-        lawyers,
-    )
+        logger.warning("voice_find_advocates_error error=%s", type(exc).__name__)
+        return "The advocate directory is unavailable right now. Please try again shortly.", {}
+    return format_matches(result), result
 
 
-async def _run_book_appointment(args: dict, token: str, marketplace_url: str) -> tuple[str, dict | None]:
-    if not args.get("user_confirmed_fee"):
-        return (
-            "Not booked. First tell the user the lawyer's name, the date and time slot and the "
-            "consultation fee, and ask them to confirm.",
-            None,
-        )
-    lawyer_id = args.get("lawyer_id", "")
-    date = args.get("date", "")
-    time_slot = args.get("time_slot", "")
-    summary = args.get("matter_summary", "")
-    if not lawyer_id or not date or not time_slot or len(summary) < 10:
-        return "I need the lawyer, the date, the time and a short description of the matter first.", None
+async def _run_propose_booking(
+    args: dict, *, token: str, shown_ids: set[str], marketplace_url: str
+) -> tuple[str, dict | None]:
+    lawyer_id = str(args.get("lawyer_id") or "")
+    date = str(args.get("date") or "")
+    time_slot = str(args.get("time_slot") or "").strip()
+    summary = str(args.get("matter_summary") or "").strip()
+    if lawyer_id not in shown_ids:
+        return "That advocate wasn't shown in this conversation. Use find_advocates first.", None
+    if not date or not time_slot or len(summary) < 10:
+        return "I need the date, the time and a short description of the matter first.", None
     try:
-        async with httpx.AsyncClient(timeout=12) as client:
-            resp = await client.post(
-                f"{marketplace_url}/api/v1/appointments",
-                json={
-                    "lawyer_id": lawyer_id,
-                    "date": date,
-                    "time_slot": time_slot,
-                    "matter_summary": summary,
-                    "source": "ai_match",
-                    "citizen_name": args.get("citizen_name", "") or "",
-                },
+        async with httpx.AsyncClient(timeout=10) as client:
+            resp = await client.get(
+                f"{marketplace_url}/api/v1/appointments/quote",
+                params={"lawyer_id": lawyer_id},
                 headers={"Authorization": f"Bearer {token}"},
             )
             resp.raise_for_status()
-            appt: dict = resp.json()
-    except httpx.HTTPStatusError as exc:
-        if exc.response.status_code == 402:
-            return "Not booked: the wallet balance is too low for this consultation.", None
-        detail = ""
-        with suppress(Exception):
-            detail = exc.response.json().get("detail", "")
-        return f"I couldn't book it: {detail or 'please try another time or lawyer.'}", None
+            quote: dict = resp.json()
     except Exception as exc:
-        logger.warning("voice_book_appointment_error error=%s", type(exc).__name__)
-        return "The booking service is temporarily unavailable. Please try again in a moment.", None
-
-    name = appt.get("lawyer_name", "the advocate")
-    slot = appt.get("time_slot", time_slot)
-    when = appt.get("date", date)
-    if appt.get("status") == "confirmed":
-        return f"Consultation with {name} confirmed for {when} at {slot}.", appt
-    return f"Consultation request sent to {name} for {when} at {slot}; they will confirm shortly.", appt
+        logger.warning("voice_propose_booking_error error=%s", type(exc).__name__)
+        return "Booking isn't available for this advocate right now. Offer to find others.", None
+    proposal = {
+        "lawyer_id": lawyer_id, "lawyer_name": quote.get("lawyer_name") or "", "date": date,
+        "time_slot": time_slot, "matter_summary": summary[:500],
+        "citizen_name": str(args.get("citizen_name") or "")[:120], "fee": quote.get("fee"),
+        "first_free": bool(quote.get("first_free")), "amount_due": quote.get("amount_due"),
+    }
+    return (
+        f"A booking card is now on the user's screen: {proposal['lawyer_name']}, {date} at {time_slot}, "
+        f"{fee_words(quote)}. Nothing is booked until they tap Confirm on the screen — tell them that. "
+        "Do not say it is booked.",
+        proposal,
+    )
 
 
 async def _handle_tool_call(
     gemini_ws, client_ws: WebSocket, tool_call: dict, *, token: str, allowed: set[str],
-    tavily_key: str, marketplace_url: str,
+    tavily_key: str, marketplace_url: str, sid: str | None = None, shown_ids: set[str] | None = None,
 ) -> None:
+    shown_ids = shown_ids if shown_ids is not None else set()
     responses: list[dict] = []
     for call in tool_call.get("functionCalls", []):
         fn_name: str = call.get("name", "")
@@ -323,21 +299,25 @@ async def _handle_tool_call(
             result = await _run_legal_search(fn_args.get("query", ""), fn_args.get("top_k", 6), token)
         elif fn_name == "web_search":
             result = await _run_web_search(fn_args.get("query", ""), fn_args.get("num_results", 3), tavily_key)
-        elif fn_name == "find_lawyers":
-            result, lawyers = await _run_find_lawyers(
-                _parse_csv(fn_args.get("practice_areas", "")),
-                _parse_csv(fn_args.get("jurisdictions", "")),
-                min(max(1, int(fn_args.get("limit", 3) or 3)), 5),
-                marketplace_url,
+        elif fn_name == "find_advocates":
+            result, matched = await _run_find_advocates(fn_args, token=token, seed=sid, marketplace_url=marketplace_url)
+            advocates = matched.get("advocates") or []
+            if matched:
+                shown_ids.update(str(a.get("id")) for a in advocates if a.get("id"))
+                if advocates and sid:
+                    spawn(get_container().shown_advocates.add(sid, advocates))
+                with suppress(Exception):
+                    await client_ws.send_json({
+                        "type": "advocate_matches", "case": matched.get("case"),
+                        "scope": matched.get("scope"), "advocates": advocates,
+                    })
+        else:  # propose_booking — a card the user confirms; never a booking
+            result, proposal = await _run_propose_booking(
+                fn_args, token=token, shown_ids=shown_ids, marketplace_url=marketplace_url
             )
-            if lawyers:
+            if proposal:
                 with suppress(Exception):
-                    await client_ws.send_json({"type": "lawyer_results", "lawyers": lawyers})
-        else:  # book_appointment
-            result, appt = await _run_book_appointment(fn_args, token, marketplace_url)
-            if appt:
-                with suppress(Exception):
-                    await client_ws.send_json({"type": "appointment_booked", "appointment": appt})
+                    await client_ws.send_json({"type": "booking_proposal", "proposal": proposal})
         responses.append({"id": call.get("id", ""), "name": fn_name, "response": {"output": result}})
 
     await gemini_ws.send(json.dumps({"tool_response": {"function_responses": responses}}))
@@ -410,6 +390,8 @@ async def voice_live(
             client_session_id = (msg.get("session_id") or None) and str(msg["session_id"])[:100]
             locale = str(msg.get("locale") or "en-IN")[:10]
     sid = scoped_session_id(client_session_id, user_id=user_id, is_guest=is_guest)
+    known = await container.shown_advocates.get(sid) if not is_guest and role == "citizen" else []
+    shown_ids = {str(a.get("id")) for a in known if a.get("id")}
 
     logger.info("voice_session_started guest=%s", is_guest)
     try:
@@ -425,7 +407,7 @@ async def voice_live(
             ssl=_SSL_CTX,
         ) as gemini_ws:
             await gemini_ws.send(json.dumps(
-                _setup_msg(voice=llm_cfg.tts_voice, model=live_model, is_guest=is_guest, role=role)
+                _setup_msg(voice=llm_cfg.tts_voice, model=live_model, is_guest=is_guest, role=role, known=known)
             ))
             try:
                 first = json.loads(await gemini_ws.recv())
@@ -513,6 +495,7 @@ async def voice_live(
                             await _handle_tool_call(
                                 gemini_ws, websocket, msg["toolCall"], token=token, allowed=allowed,
                                 tavily_key=tavily_key, marketplace_url=marketplace_url,
+                                sid=sid, shown_ids=shown_ids,
                             )
                             continue
 

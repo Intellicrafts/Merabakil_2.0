@@ -12,11 +12,10 @@ from legalos_orchestrator.agent.state import LegalAgentState
 
 logger = logging.getLogger(__name__)
 
-# Which tools each kind of user may trigger. Guests get research only; roles that
-# cannot book (advocates, firms, admins) still get lawyer discovery.
+# Which tools each kind of user may trigger. Only clients (citizens) find advocates
+# and get booking cards; other signed-in roles research only; guests get the web.
 TOOL_PROFILES: dict[str, tuple[str, ...]] = {
-    "full": ("search_legal_knowledge_base", "search_web", "get_lawyer", "book_appointment"),
-    "no_booking": ("search_legal_knowledge_base", "search_web", "get_lawyer"),
+    "full": ("search_legal_knowledge_base", "search_web", "find_advocates", "propose_booking"),
     "research": ("search_legal_knowledge_base", "search_web"),
     # Guests: the knowledge base is searched BEFORE the model runs and the results
     # are in the user message, so the model only decides about the web.

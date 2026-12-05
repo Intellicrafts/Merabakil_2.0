@@ -1,8 +1,14 @@
-"""Agent tool: book_appointment — books a consultation via the marketplace service."""
+"""Agent tool: propose_booking — puts a booking card on the user's screen.
+
+Saarthi never books or charges. It prepares the booking (advocate, date and
+time, the fee this client would pay, a short summary) and the client confirms
+it on screen; the app then books it through the normal booking call.
+"""
 
 from __future__ import annotations
 
 import logging
+import re
 from typing import Annotated
 
 import httpx
@@ -15,99 +21,85 @@ from legalos_orchestrator.agent.registry import get_registry
 
 logger = logging.getLogger(__name__)
 
-_NEED_CONFIRMATION = (
-    "Not booked. Before booking you must tell the user the lawyer's name, the date and time "
-    "slot, and the consultation fee, and get their explicit yes to that booking. Ask them now."
-)
+_DATE = re.compile(r"^\d{4}-\d{2}-\d{2}$")
+
+
+def fee_words(quote: dict) -> str:
+    if quote.get("first_free"):
+        return "free (their first consultation on MeraBakil)"
+    return f"₹{float(quote.get('amount_due') or 0):,.0f}"
 
 
 def build_book_appointment_tool(marketplace_base_url: str):
     """Factory that closes over the marketplace service URL."""
 
     @tool(parse_docstring=True)
-    async def book_appointment(
+    async def propose_booking(
         lawyer_id: str,
         date: str,
         time_slot: str,
         matter_summary: str,
-        user_confirmed_fee: bool,
         citizen_name: str = "",
         state: Annotated[dict, InjectedState] = None,
         tool_call_id: Annotated[str, InjectedToolCallId] = None,
     ) -> Command:
-        """Book a paid consultation with a lawyer returned by get_lawyer.
+        """Show the user a booking card for a consultation; they confirm it on screen.
 
-        Call ONLY after you have told the user the lawyer's name, the date and time slot
-        and the consultation fee, and the user has explicitly agreed to that booking.
-        Derive matter_summary from the conversation — never make the user repeat it.
+        Use after the user has chosen an advocate from find_advocates and said whether they want to
+        talk now or at a specific date and time. This does NOT book or charge anything.
 
         Args:
-            lawyer_id: The booking_id UUID from the get_lawyer result, copied exactly.
+            lawyer_id: The booking_id of an advocate shown in this conversation, copied exactly.
             date: Consultation date in YYYY-MM-DD format (today's date is in the session context).
-            time_slot: "Immediate" if the user asked for right now, otherwise a time like "10:00 AM". Never assume it.
-            matter_summary: One-to-two sentence summary of the user's legal matter (min 10 chars).
-            user_confirmed_fee: True only if the user explicitly agreed to this lawyer, slot and the fee you stated.
-            citizen_name: User's full name if mentioned; leave empty otherwise.
+            time_slot: "Immediate" if the user wants to talk right now, otherwise a time like "10:00 AM". Never assume it.
+            matter_summary: One or two sentences about the matter, without names (at least 10 characters).
+            citizen_name: The user's name if they mentioned it; otherwise empty.
         """
         registry = get_registry(state)
-        user_token: str = (state or {}).get("user_token") or ""
+        token: str = (state or {}).get("user_token") or ""
 
         def _reply(content: str) -> Command:
             return Command(update={"messages": [ToolMessage(content=content, tool_call_id=tool_call_id)]})
 
-        if not user_token:
-            return _reply("Unable to book: the user is not signed in.")
-        if not user_confirmed_fee:
-            return _reply(_NEED_CONFIRMATION)
+        if not token:
+            return _reply("The user is not signed in, so no booking can be prepared.")
+        shown = registry.lawyer_ids() | set((state or {}).get("known_advocate_ids") or [])
+        if lawyer_id not in shown:
+            return _reply(
+                "That advocate wasn't shown in this conversation. Use find_advocates first and copy the "
+                "booking_id exactly; never guess one."
+            )
+        if not _DATE.match(date or "") or not (time_slot or "").strip() or len((matter_summary or "").strip()) < 10:
+            return _reply("Ask the user for the date and time they want, and summarise the matter in a sentence.")
 
-        appt: dict | None = None
         try:
-            async with httpx.AsyncClient(timeout=12.0) as client:
-                resp = await client.post(
-                    f"{marketplace_base_url}/api/v1/appointments",
-                    json={
-                        "lawyer_id": lawyer_id,
-                        "date": date,
-                        "time_slot": time_slot,
-                        "matter_summary": matter_summary,
-                        "source": "ai_match",
-                        "citizen_name": citizen_name or "",
-                    },
-                    headers={"Authorization": f"Bearer {user_token}"},
+            async with httpx.AsyncClient(timeout=10.0) as client:
+                resp = await client.get(
+                    f"{marketplace_base_url}/api/v1/appointments/quote",
+                    params={"lawyer_id": lawyer_id},
+                    headers={"Authorization": f"Bearer {token}"},
                 )
                 resp.raise_for_status()
-                appt = resp.json()
-        except httpx.HTTPStatusError as exc:
-            detail = ""
-            try:
-                detail = exc.response.json().get("detail", "")
-            except Exception:
-                pass
-            logger.warning("book_appointment_http_error status=%s", exc.response.status_code)
-            if exc.response.status_code == 402:
-                return _reply(
-                    "Booking failed: the user's wallet balance is too low for this consultation. "
-                    "Tell them to add balance from their wallet and try again."
-                )
-            return _reply(
-                f"Booking failed: {detail or 'the slot may be taken or the lawyer unavailable.'} "
-                "Offer another time or lawyer."
-            )
+                quote = resp.json()
         except Exception as exc:
-            logger.warning("book_appointment_error error=%s", exc)
-            return _reply("The booking service is temporarily unavailable. Ask the user to try again shortly.")
+            logger.warning("propose_booking_quote_failed error=%s", type(exc).__name__)
+            return _reply("Booking isn't available for this advocate right now. Offer to show other advocates.")
 
-        registry.appointment = appt
-        lawyer_name = appt.get("lawyer_name", "the advocate")
-        slot = appt.get("time_slot", time_slot)
-        appt_date = appt.get("date", date)
-        if appt.get("status") == "confirmed":
-            content = f"Consultation confirmed with {lawyer_name} on {appt_date} at {slot}."
-        else:
-            content = (
-                f"Consultation request sent to {lawyer_name} for {appt_date} at {slot}. "
-                "They will confirm shortly."
-            )
-        return _reply(content)
+        registry.booking_proposal = {
+            "lawyer_id": lawyer_id,
+            "lawyer_name": quote.get("lawyer_name") or "",
+            "date": date,
+            "time_slot": time_slot.strip(),
+            "matter_summary": matter_summary.strip()[:500],
+            "citizen_name": (citizen_name or "").strip()[:120],
+            "fee": quote.get("fee"),
+            "first_free": bool(quote.get("first_free")),
+            "amount_due": quote.get("amount_due"),
+        }
+        return _reply(
+            f"A booking card is now on the user's screen: {quote.get('lawyer_name', 'the advocate')}, {date} at "
+            f"{time_slot}, {fee_words(quote)}. Nothing is booked or charged until they tap Confirm on the card. "
+            "Ask them to check the details and tap Confirm, or Change to edit them. Do not say it is booked."
+        )
 
-    return book_appointment
+    return propose_booking

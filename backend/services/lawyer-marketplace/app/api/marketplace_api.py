@@ -36,7 +36,12 @@ from app.api.schemas import (
     JoinStateOut,
     LawyerMeUpdate,
     LawyerPublic,
+    AdvocateMatch,
+    BookingQuote,
+    CaseProfile,
+    MatchedCase,
     MatchRequest,
+    MatchResponse,
     MessageOut,
     ModerateKickRequest,
     ModerateSuspendRequest,
@@ -55,7 +60,6 @@ from app.api.schemas import (
     TranscriptOut,
     TypingRequest,
 )
-from app.application.summary import LawyerSummaryGenerator
 from app.infrastructure.lawyer_vector_store import get_lawyer_vector_store
 from app.application.appointments import (
     _ACTIVE_CALLS,
@@ -85,7 +89,9 @@ from app.application.livekit_tokens import (
     mint_room_token,
     remove_room_participant,
 )
+from app.application.case_matching import case_facts, match_advocates, reasons_text, scope_of
 from app.application.matching import score_lawyer
+from app.application.taxonomy import normalize_state
 from app.application.bar_councils import council_for_state
 from app.application.listing_rules import (
     completeness_errors,
@@ -111,15 +117,12 @@ from app.infrastructure.file_store import (
 )
 from app.infrastructure.lawyer_model import Lawyer
 from legalos_common.clients import build_avatar_storage
-from legalos_common.clients.llm import build_llm_client
 from legalos_common.config import get_common_settings
 from legalos_common.security.rbac import CurrentUser, Role, get_current_user, require_roles
 
 logger = logging.getLogger(__name__)
 
 _common_settings = get_common_settings()
-_llm = build_llm_client(_common_settings.llm)
-_summary_generator = LawyerSummaryGenerator(_llm)
 # Avatars/profile photos live in the private GCS avatars bucket and are served
 # to browsers as short-lived signed URLs (local filesystem in native dev).
 _avatar_storage = build_avatar_storage(_common_settings.storage)
@@ -175,9 +178,13 @@ def _missing_for_matching(lawyer: Lawyer) -> list[str]:
     return [name for name, ok in checks if not ok]
 
 
-def _is_indexable(lawyer: Lawyer) -> bool:
-    """Profile is complete enough to generate an AI summary and index for matching."""
-    return not _missing_for_matching(lawyer)
+def _is_indexable(lawyer) -> bool:
+    """In the case-matching index only while the advocate can be shown to clients."""
+    return bool(
+        getattr(lawyer, "is_verified", False)
+        and (getattr(lawyer, "hourly_rate", None) or 0) > 0
+        and getattr(lawyer, "practice_areas", None)
+    )
 
 
 async def _remove_from_index(lawyer_id: uuid.UUID) -> None:
@@ -187,29 +194,27 @@ async def _remove_from_index(lawyer_id: uuid.UUID) -> None:
         logger.warning("lawyer_index_delete_failed lawyer_id=%s error=%s", lawyer_id, exc)
 
 
-async def _generate_and_index(lawyer_id: uuid.UUID) -> None:
-    """Background task: generate LLM summary, persist it, then index into Qdrant."""
-    try:
-        async with session_scope() as bg_session:
-            repo = MarketplaceRepository(bg_session)
-            lawyer = await repo.get_lawyer(lawyer_id)
-            if lawyer is None:
-                return
-            summary = await _summary_generator.generate(lawyer)
-            lawyer.summary = summary
-            # session_scope commits on exit
+_INDEX_FIELDS = (
+    "id", "full_name", "practice_areas", "jurisdictions", "city", "location_state", "languages",
+    "years_experience", "is_verified", "hourly_rate", "bio",
+)
 
-        logger.info("lawyer_summary_generated lawyer_id=%s", lawyer_id)
 
-        # Re-fetch with fresh session so Qdrant sees the committed summary
-        async with session_scope() as idx_session:
-            repo = MarketplaceRepository(idx_session)
-            lawyer = await repo.get_lawyer(lawyer_id)
-            if lawyer:
-                await get_lawyer_vector_store().upsert(lawyer)
+def _schedule_reindex(lawyer) -> None:
+    """Keep the matching index in step with a profile or verification change.
 
-    except Exception as exc:
-        logger.warning("lawyer_summary_failed lawyer_id=%s error=%s", lawyer_id, exc)
+    Works on a snapshot of the in-memory row, so it reflects the change even
+    before the request's transaction commits."""
+    store = get_lawyer_vector_store()
+    lawyer_id = getattr(lawyer, "id", None)
+    if not store.is_ready or lawyer_id is None:
+        return
+    if _is_indexable(lawyer):
+        snapshot = SimpleNamespace(**{f: getattr(lawyer, f, None) for f in _INDEX_FIELDS})
+        asyncio.create_task(store.upsert(snapshot))
+    else:
+        asyncio.create_task(_remove_from_index(lawyer_id))
+
 
 lawyers_router = APIRouter(prefix="/api/v1/lawyers", tags=["lawyers"])
 appointments_router = APIRouter(prefix="/api/v1/appointments", tags=["appointments"])
@@ -246,7 +251,8 @@ def _lawyer_public(
         hourly_rate=float(lawyer.hourly_rate) if lawyer.hourly_rate is not None else None,
         is_verified=lawyer.is_verified,
         bio=lawyer.bio or "",
-        summary=lawyer.summary or lawyer.bio or "",
+        # The advocate's own words; the AI-written summary is no longer shown (it invented details).
+        summary=lawyer.bio or "",
         match_score=match_score,
         ai_recommended=recommended,
         verification_data=getattr(lawyer, "verification_data", None),
@@ -850,10 +856,7 @@ async def _save_listing(
         lawyer.practising_since = practising_since_for(body.years_experience)
     _recheck_after_profile_edit(lawyer, old_name=old_name, old_bar_id=old_bar_id)
     await session.commit()
-    if _is_indexable(lawyer):
-        asyncio.create_task(_generate_and_index(lawyer.id))
-    else:
-        asyncio.create_task(_remove_from_index(lawyer.id))
+    _schedule_reindex(lawyer)
     [public] = await _serialize_lawyers(repo, [(lawyer, score_lawyer(lawyer), False)])
     return public
 
@@ -916,53 +919,69 @@ async def get_lawyer(
     return public
 
 
-@lawyers_router.post("/match", response_model=list[LawyerPublic])
+@lawyers_router.post("/match", response_model=MatchResponse)
 async def match_lawyers(
     body: MatchRequest,
+    user: CurrentUser = Depends(get_current_user),
     session: AsyncSession = Depends(get_session),
-) -> list[LawyerPublic]:
-    """Public endpoint — called by voicebot and chatbot without user auth."""
-    store = get_lawyer_vector_store()
+) -> MatchResponse:
+    """Advocates who fit a client's case (Saarthi chat/voice and the "Change" sheet).
+
+    Neutral by design: only verified advocates with a fee who practise the area
+    and serve the location; ordered by fit only (never rating, fee or payment);
+    returned with factual reasons, no score and no "recommended" flag."""
+    raw = body.case or _case_from_labels(body)
+    case = case_facts(**raw.model_dump())
     repo = MarketplaceRepository(session)
+    lawyers = await repo.list_all_lawyers()
 
-    if store.is_ready:
-        query_parts = list(body.practice_areas) + list(body.jurisdictions)
-        if body.city:
-            query_parts.append(body.city)
-        query = " ".join(query_parts)
-        hits = await store.search(query, limit=body.limit)
-        if hits:
-            ordered: list[Lawyer] = []
-            for lawyer_id_str, _ in hits:
-                try:
-                    lawyer = await repo.get_lawyer(uuid.UUID(lawyer_id_str))
-                except (ValueError, Exception):
-                    continue
-                # Only verified, bookable advocates are ever recommended.
-                if lawyer and lawyer.is_verified and (lawyer.hourly_rate or 0) > 0:
-                    ordered.append(lawyer)
-            if ordered:
-                logger.info("match_lawyers source=qdrant count=%d", len(ordered))
-                return _without_verification_data(
-                    await _serialize_lawyers(repo, [(l, 100, True) for l in ordered])
-                )
+    semantic_order: list[str] | None = None
+    store = get_lawyer_vector_store()
+    query = " ".join(filter(None, [case.practice_area, case.sub_issue, case.summary]))
+    if store.is_ready and query.strip():
+        hits = await store.search(query, limit=max(30, len(lawyers)))
+        semantic_order = [lawyer_id for lawyer_id, _ in hits]
 
-    # Fallback: score and rank from SQL
-    logger.info("match_lawyers source=sql practice_areas=%s", body.practice_areas)
-    lawyers = await repo.list_lawyers(verified_only=True, city=body.city)
-    ranked = [
-        (lawyer, score_lawyer(lawyer, practice_areas=body.practice_areas, city=body.city))
-        for lawyer in lawyers
+    matches = match_advocates(
+        lawyers, case, seed=body.seed or user.user_id, limit=body.limit, semantic_order=semantic_order
+    )
+    publics = await _serialize_lawyers(repo, [(m.lawyer, 0, False) for m in matches])
+    advocates = [
+        AdvocateMatch(
+            id=p.id, slug=p.slug, full_name=p.full_name, bar_council_id=p.bar_council_id,
+            practice_areas=p.practice_areas, jurisdictions=p.jurisdictions, city=p.city,
+            location_state=p.location_state, languages=p.languages, years_experience=p.years_experience,
+            hourly_rate=p.hourly_rate, is_verified=p.is_verified, photo_url=p.photo_url, bio=p.bio,
+            location_match=m.location, reasons=m.reasons, reasons_text=reasons_text(m),
+        )
+        for m, p in zip(matches, publics)
     ]
-    ranked.sort(key=lambda item: item[1], reverse=True)
-    return _without_verification_data(
-        await _serialize_lawyers(repo, [(lawyer, score, True) for lawyer, score in ranked[: body.limit]])
+    scope = scope_of(matches)
+    # Categories only — never the case text.
+    logger.info(
+        "match_lawyers area=%s has_state=%s scope=%s count=%d semantic=%s",
+        case.practice_area, bool(case.state), scope, len(advocates), semantic_order is not None,
+    )
+    return MatchResponse(
+        case=MatchedCase(
+            practice_area=case.practice_area, sub_issue=case.sub_issue, state=case.state, city=case.city,
+            forum=case.forum, language=case.language, urgency=case.urgency,
+        ),
+        scope=scope,
+        advocates=advocates,
     )
 
 
-def _without_verification_data(lawyers: list[LawyerPublic]) -> list[LawyerPublic]:
-    # /match is unauthenticated and feeds the chatbot; raw verification records stay private.
-    return [l.model_copy(update={"verification_data": None}) for l in lawyers]
+def _case_from_labels(body: MatchRequest) -> CaseProfile:
+    """Older callers sent loose labels: read a state and an area out of them."""
+    labels = list(body.practice_areas) + list(body.jurisdictions)
+    state = next((normalize_state(j) for j in body.jurisdictions if normalize_state(j)), None)
+    return CaseProfile(
+        practice_area=(body.practice_areas or [None])[0],
+        state=state,
+        city=body.city,
+        summary=" ".join(labels)[:600] or None,
+    )
 
 
 @appointments_router.post("", response_model=AppointmentOut, status_code=status.HTTP_201_CREATED)
@@ -998,6 +1017,31 @@ async def create_appointment(
         except ValueError:
             pass
 
+    booking_amount = lawyer.hourly_rate or 0
+    prior = await repo.count_citizen_consultations(uuid.UUID(user.user_id), exclude_id=row.id)
+    if prior == 0 and booking_amount > 0:
+        booking_amount = 0
+        row.metrics = {**(row.metrics or {}), "first_appointment_free": True}
+    if booking_amount > 0:
+        from decimal import Decimal
+        try:
+            await _billing.deduct_for_booking(
+                user_id=uuid.UUID(user.user_id),
+                amount=Decimal(str(booking_amount)),
+                consultation_id=row.id,
+            )
+            row.metrics = {**(row.metrics or {}), "booking_amount": str(booking_amount)}
+        except Exception as exc:
+            if hasattr(exc, "response") and getattr(exc.response, "status_code", None) == 402:
+                raise HTTPException(status_code=402, detail="Insufficient wallet balance to book this appointment") from exc
+            # No unpaid bookings: raising rolls the consultation back.
+            logger.warning("billing_deduct_failed consultation_id=%s error=%s", row.id, exc)
+            raise HTTPException(
+                status_code=503,
+                detail="We couldn't take the payment right now, so nothing was booked. Please try again.",
+            ) from exc
+
+    # Only now that the booking is paid (or the free first consultation) is the advocate told.
     date_str = row.scheduled_at.strftime("%d %b %Y") if row.scheduled_at else body.date
     await _notify(
         session,
@@ -1019,26 +1063,30 @@ async def create_appointment(
             subject=subject, html=html, text=text,
         ))
 
-    booking_amount = lawyer.hourly_rate or 0
-    prior = await repo.count_citizen_consultations(uuid.UUID(user.user_id), exclude_id=row.id)
-    if prior == 0 and booking_amount > 0:
-        booking_amount = 0
-        row.metrics = {**(row.metrics or {}), "first_appointment_free": True}
-    if booking_amount > 0:
-        from decimal import Decimal
-        try:
-            await _billing.deduct_for_booking(
-                user_id=uuid.UUID(user.user_id),
-                amount=Decimal(str(booking_amount)),
-                consultation_id=row.id,
-            )
-            row.metrics = {**(row.metrics or {}), "booking_amount": str(booking_amount)}
-        except Exception as exc:
-            if hasattr(exc, "response") and getattr(exc.response, "status_code", None) == 402:
-                raise HTTPException(status_code=402, detail="Insufficient wallet balance to book this appointment") from exc
-            logger.warning("billing_deduct_failed consultation_id=%s error=%s", row.id, exc)
-
     return await _to_appointment(repo, row, user, lawyer=lawyer)
+
+
+@appointments_router.get("/quote", response_model=BookingQuote)
+async def booking_quote(
+    lawyer_id: str,
+    user: CurrentUser = Depends(require_roles(Role.CITIZEN.value)),
+    session: AsyncSession = Depends(get_session),
+) -> BookingQuote:
+    """What this client would pay to book this advocate — the first consultation is free."""
+    repo = MarketplaceRepository(session)
+    try:
+        lawyer = await repo.get_lawyer(uuid.UUID(lawyer_id))
+    except ValueError:
+        lawyer = await repo.get_lawyer_by_slug(lawyer_id)
+    if not lawyer or not lawyer.is_verified or not lawyer.user_id or not (lawyer.hourly_rate or 0) > 0:
+        raise HTTPException(status_code=404, detail="Verified lawyer not found")
+    fee = float(lawyer.hourly_rate)
+    prior = await repo.count_citizen_consultations(uuid.UUID(user.user_id), exclude_id=uuid.uuid4())
+    first_free = prior == 0
+    return BookingQuote(
+        lawyer_id=str(lawyer.id), lawyer_name=lawyer.full_name, fee=fee,
+        first_free=first_free, amount_due=0.0 if first_free else fee,
+    )
 
 
 @appointments_router.get("", response_model=list[AppointmentOut])
@@ -2564,6 +2612,7 @@ def _record_admin_decision(lawyer, decision: str, admin_id: str, note: str | Non
     lawyer.verification_data = data  # reassigned so the JSON change is saved
     lawyer.is_verified = approve
     lawyer.verified_at = now if approve else None
+    _schedule_reindex(lawyer)
     return data
 
 
@@ -2631,6 +2680,7 @@ def _request_manual_review(lawyer, enrollment_number: str, reason: str) -> Verif
         }
         lawyer.is_verified = False
         lawyer.verified_at = None
+    _schedule_reindex(lawyer)
     return VerifyResponse(
         lawyer_id=lawyer.id,
         status="success" if admin_approved else "needs_review",
@@ -2704,6 +2754,7 @@ async def _verify_enrollment(
         "name_mismatch": "The Bar Council record is under a different name. Our team will review it.",
         "not_in_roll": "We couldn't confirm this automatically. Our team will review it.",
     }
+    _schedule_reindex(lawyer)
     return VerifyResponse(
         lawyer_id=lawyer.id,
         status="success" if outcome == "verified" else ("needs_review" if outcome == "needs_review" else scraper_status),
@@ -2806,7 +2857,7 @@ async def admin_sync_lawyer_index(
     repo = MarketplaceRepository(session)
 
     all_lawyers = await repo.list_all_lawyers()
-    valid = {str(l.id): l for l in all_lawyers if l.summary and _is_indexable(l)}
+    valid = {str(l.id): l for l in all_lawyers if _is_indexable(l)}
 
     qdrant_ids = await store.scroll_all_ids()
 

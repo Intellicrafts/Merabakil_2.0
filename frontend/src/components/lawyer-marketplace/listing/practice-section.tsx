@@ -6,7 +6,7 @@ import { Plus } from "lucide-react";
 import { FIELD_ERROR_BORDER, FormField, fieldProps } from "@/components/ui/form-field";
 import { Input } from "@/components/ui/input";
 import { highCourtsForState } from "@/lib/courts";
-import { JURISDICTIONS, PRACTICE_AREAS } from "@/lib/mock/lawyers";
+import { CONSUMER_COMMISSIONS, COURTS, DISTRICT_COURTS, PRACTICE_AREAS, TRIBUNALS } from "@/lib/legal-taxonomy";
 import { cn } from "@/lib/utils";
 
 import { ChoiceChips } from "./choice-chips";
@@ -17,11 +17,15 @@ const toggle = (list: string[], item: string) => (list.includes(item) ? list.fil
 /** Courts, practice areas, experience and languages. The office location is with the enrolment. */
 export function PracticeSection({ form, errors, onChange, disabled }: SectionProps) {
   const stateCourts = useMemo(
-    () => highCourtsForState(form.state).filter((c) => (JURISDICTIONS as readonly string[]).includes(c)),
+    () => highCourtsForState(form.state).filter((c) => (COURTS as readonly string[]).includes(c)),
     [form.state],
   );
   const courtOptions = useMemo(
-    () => [...stateCourts, ...(JURISDICTIONS as readonly string[]).filter((j) => !stateCourts.includes(j))],
+    // The state's High Court, then the courts most advocates appear in, then the rest.
+    () => {
+      const first = [...stateCourts, DISTRICT_COURTS, CONSUMER_COMMISSIONS, TRIBUNALS];
+      return [...first, ...(COURTS as readonly string[]).filter((c) => !first.includes(c))];
+    },
     [stateCourts],
   );
   const suggestedCourt = stateCourts.find((c) => !form.courts.includes(c));

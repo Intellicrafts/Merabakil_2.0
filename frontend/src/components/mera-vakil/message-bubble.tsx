@@ -15,7 +15,9 @@ import { AppointmentConfirmationCard } from "@/components/mera-vakil/appointment
 import { DraftDocumentCard } from "@/components/mera-vakil/draft-document-card";
 import { ImageGallery, toGalleryImages } from "@/components/mera-vakil/image-gallery";
 import { Markdown } from "@/components/mera-vakil/markdown";
-import { LawyerRecommendationPanel } from "@/components/mera-vakil/lawyer-recommendation-panel";
+import { AdvocateMatchesPanel } from "@/components/mera-vakil/advocate-matches-panel";
+import { matchesFromPayload } from "@/components/mera-vakil/advocate-match-model";
+import { BookingProposalCard } from "@/components/mera-vakil/booking-proposal-card";
 import { ResearchMetadataPanel, sourceAnchorId } from "@/components/mera-vakil/research-metadata-panel";
 import { citedSources } from "@/lib/cited-sources";
 import { Button } from "@/components/ui/button";
@@ -24,7 +26,7 @@ import { chatErrorMessage } from "@/lib/chat-errors";
 import type { ChatMessage } from "@/lib/conversations";
 import { FEATURES } from "@/lib/features";
 import { useTranslation } from "@/lib/i18n";
-import type { DraftPayload, LawyerMatchResult } from "@/lib/types";
+import type { BookingProposal, DraftPayload } from "@/lib/types";
 
 interface MessageBubbleProps {
   message: ChatMessage;
@@ -41,6 +43,8 @@ interface MessageBubbleProps {
   onReadAloudToggle?: (messageId: string, content: string) => void;
   onReadAloudStop?: () => void;
   caseId?: string | null;
+  sessionId?: string | null;
+  onProposalBooked?: (messageId: string, status: "confirmed" | "requested") => void;
   question?: string;
   streamingStatus?: string;
   /** Retry a failed answer (shown on messages with `error`). */
@@ -97,6 +101,8 @@ export const MessageBubble = memo(function MessageBubble({
   onReadAloudToggle,
   onReadAloudStop,
   caseId,
+  sessionId,
+  onProposalBooked,
   question,
   streamingStatus,
   onRetry,
@@ -203,6 +209,8 @@ export const MessageBubble = memo(function MessageBubble({
       onReadAloudToggle={onReadAloudToggle}
       onReadAloudStop={onReadAloudStop}
       caseId={caseId}
+      sessionId={sessionId}
+      onProposalBooked={onProposalBooked}
       question={question}
       streamingStatus={streamingStatus}
       onRetry={onRetry}
@@ -220,6 +228,8 @@ function AssistantBubble({
   onReadAloudToggle,
   onReadAloudStop,
   caseId,
+  sessionId,
+  onProposalBooked,
   question,
   streamingStatus,
   onRetry,
@@ -249,8 +259,11 @@ function AssistantBubble({
     [message.id, onCitationClick],
   );
   const showAvatar = !showSkeleton;
-  const lawyers = (research?.specialist_payload?.lawyers ?? []) as LawyerMatchResult[];
+  const matches = matchesFromPayload(research?.specialist_payload);
+  const proposal = research?.specialist_payload?.booking_proposal as BookingProposal | undefined;
+  // Older answers may still carry a booking Saarthi made before bookings needed the client's tap.
   const appointment = research?.specialist_payload?.appointment as Record<string, unknown> | undefined;
+  const fresh = Date.now() - Date.parse(message.createdAt) < 2 * 60 * 1000;
   const draft = research?.specialist_payload?.draft as DraftPayload | undefined;
   const draftLoading = Boolean(research?.specialist_payload?.draft_loading);
   const showMetadata = !stillTyping && Boolean(message.content) && !message.error;
@@ -359,7 +372,17 @@ function AssistantBubble({
                 />
               )}
 
-              {lawyers.length > 0 && FEATURES.AI_MATCHING && <LawyerRecommendationPanel lawyers={lawyers} caseId={caseId} />}
+              {matches && FEATURES.AI_MATCHING && (
+                <AdvocateMatchesPanel initial={matches} caseId={caseId} seed={sessionId} fresh={fresh} />
+              )}
+              {proposal && FEATURES.BOOKING && (
+                <BookingProposalCard
+                  proposal={proposal}
+                  caseId={caseId}
+                  fresh={fresh}
+                  onBooked={(status) => onProposalBooked?.(message.id, status)}
+                />
+              )}
               {appointment && <AppointmentConfirmationCard appointment={appointment} />}
               {(draft || draftLoading) && (
                 <DraftDocumentCard draft={draft} loading={draftLoading} />

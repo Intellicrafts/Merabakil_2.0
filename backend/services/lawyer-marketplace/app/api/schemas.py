@@ -8,11 +8,82 @@ from typing import Literal
 from pydantic import BaseModel, Field
 
 
+class CaseProfile(BaseModel):
+    """A client's case as Saarthi understood it from the conversation (no names)."""
+
+    practice_area: str | None = Field(default=None, max_length=120)
+    sub_issue: str | None = Field(default=None, max_length=120)
+    state: str | None = Field(default=None, max_length=100)
+    city: str | None = Field(default=None, max_length=80)
+    # district | high_court | supreme_court | consumer | tribunal | police
+    forum: str | None = Field(default=None, max_length=20)
+    language: str | None = Field(default=None, max_length=30)
+    urgency: str | None = Field(default=None, max_length=20)  # immediate | soon | normal
+    summary: str | None = Field(default=None, max_length=600)
+
+
 class MatchRequest(BaseModel):
+    case: CaseProfile | None = None
+    # Keeps a client's order stable within one conversation (e.g. the chat session id).
+    seed: str | None = Field(default=None, max_length=120)
+    limit: int = Field(default=3, ge=1, le=10)
+    # Older callers sent loose labels instead of a case profile.
     practice_areas: list[str] = Field(default_factory=list)
     jurisdictions: list[str] = Field(default_factory=list)
     city: str | None = None
-    limit: int = Field(default=3, ge=1, le=10)
+
+
+class MatchReason(BaseModel):
+    kind: str  # area | location | court | language
+    value: str
+    level: str | None = None  # area: exact|related · location: city|state|other|unknown
+
+
+class AdvocateMatch(BaseModel):
+    """An advocate shown for a case: facts and the reasons they fit — no score, no endorsement."""
+
+    id: str
+    slug: str | None = None
+    full_name: str
+    bar_council_id: str | None = None
+    practice_areas: list[str] = []
+    jurisdictions: list[str] = []
+    city: str = ""
+    location_state: str = ""
+    languages: list[str] = []
+    years_experience: int = 0
+    hourly_rate: float | None = None
+    is_verified: bool = False
+    photo_url: str | None = None
+    bio: str = ""
+    location_match: str = "unknown"
+    reasons: list[MatchReason] = []
+    reasons_text: str = ""
+
+
+class MatchedCase(BaseModel):
+    practice_area: str | None = None
+    sub_issue: str = ""
+    state: str | None = None
+    city: str | None = None
+    forum: str | None = None
+    language: str | None = None
+    urgency: str | None = None
+
+
+class MatchResponse(BaseModel):
+    case: MatchedCase
+    # The closest location among the results: city | state | unknown | other | none.
+    scope: str
+    advocates: list[AdvocateMatch] = []
+
+
+class BookingQuote(BaseModel):
+    lawyer_id: str
+    lawyer_name: str
+    fee: float
+    first_free: bool
+    amount_due: float
 
 
 class LawyerMatchResult(BaseModel):

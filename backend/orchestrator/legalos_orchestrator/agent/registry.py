@@ -17,7 +17,11 @@ class SourceRegistry:
     kb: list[Any] = field(default_factory=list)
     web: list[Any] = field(default_factory=list)
     lawyers: list[dict] = field(default_factory=list)
-    appointment: dict | None = None
+    # The case as matched (normalised by the marketplace) and the closest location found.
+    case: dict | None = None
+    match_scope: str | None = None
+    # A booking card for the user to confirm — Saarthi never books itself.
+    booking_proposal: dict | None = None
     _kb_keys: dict[str, int] = field(default_factory=dict)
     _web_keys: dict[str, int] = field(default_factory=dict)
     _lawyer_ids: set[str] = field(default_factory=set)
@@ -37,6 +41,9 @@ class SourceRegistry:
             self.web.append(result)
             self._web_keys[key] = len(self.web)
         return self._web_keys[key]
+
+    def lawyer_ids(self) -> set[str]:
+        return set(self._lawyer_ids)
 
     def add_lawyers(self, lawyers: list[dict]) -> None:
         for lawyer in lawyers:

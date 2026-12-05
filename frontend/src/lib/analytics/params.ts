@@ -70,6 +70,11 @@ export const ALLOWED_PARAM_KEYS = new Set([
   "gclid",
   // AI matching
   "match_result_count",
+  // Advocate matching — categories only, never case text
+  "practice_area",
+  "best_location",
+  "location_match",
+  "position",
   // Saarthi guest funnel (enums / counts only — never message text)
   "is_guest",
   "lang",

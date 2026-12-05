@@ -57,6 +57,10 @@ export const AnalyticsEvents = {
   AI_MATCH_STARTED: "ai_match_started",
   AI_MATCH_COMPLETED: "ai_match_completed",
   AI_MATCH_LAWYER_SELECTED: "ai_match_lawyer_selected",
+  // Booking cards Saarthi prepares — the client confirms them (never the AI).
+  BOOKING_PROPOSAL_SHOWN: "booking_proposal_shown",
+  BOOKING_PROPOSAL_CONFIRMED: "booking_proposal_confirmed",
+  BOOKING_PROPOSAL_CHANGED: "booking_proposal_changed",
 
   // Appointment funnel
   BOOKING_ABANDONED: "booking_abandoned",

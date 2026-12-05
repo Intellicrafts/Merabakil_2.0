@@ -327,6 +327,44 @@ def test_voice_tools_by_user_type() -> None:
     from app.api.voice_live import _tools_for
 
     names = lambda tools: {t["name"] for t in tools}  # noqa: E731
-    assert names(_tools_for(is_guest=True, role="citizen")) == {"legal_search", "web_search"}
-    assert "book_appointment" not in names(_tools_for(is_guest=False, role="advocate"))
-    assert "book_appointment" in names(_tools_for(is_guest=False, role="citizen"))
+    research_only = {"legal_search", "web_search"}
+    assert names(_tools_for(is_guest=True, role="citizen")) == research_only
+    for role in ("advocate", "law_firm", "enterprise", "admin"):
+        assert names(_tools_for(is_guest=False, role=role)) == research_only
+    assert names(_tools_for(is_guest=False, role="citizen")) == research_only | {"find_advocates", "propose_booking"}
+
+
+def test_voice_booking_is_only_a_card_for_advocates_already_shown(monkeypatch) -> None:
+    import asyncio
+
+    import httpx
+
+    from app.api import voice_live
+
+    calls: list = []
+
+    class Resp:
+        status_code = 200
+
+        def raise_for_status(self) -> None: ...
+
+        def json(self) -> dict:
+            return {"lawyer_name": "Adv. R. Mehta", "fee": 1500, "first_free": False, "amount_due": 1500}
+
+    class Client:
+        def __init__(self, *a, **kw): ...
+        async def __aenter__(self): return self
+        async def __aexit__(self, *a): return False
+
+        async def get(self, url, params=None, headers=None):
+            calls.append(url)
+            return Resp()
+
+    monkeypatch.setattr(httpx, "AsyncClient", Client)
+    args = {"lawyer_id": "a1", "date": "2026-12-08", "time_slot": "10:00 AM",
+            "matter_summary": "Landlord kept my deposit."}
+    text, proposal = asyncio.run(voice_live._run_propose_booking(args, token="t", shown_ids=set(), marketplace_url="m"))
+    assert proposal is None and "wasn't shown" in text and not calls
+    text, proposal = asyncio.run(voice_live._run_propose_booking(args, token="t", shown_ids={"a1"}, marketplace_url="m"))
+    assert calls == ["m/api/v1/appointments/quote"]
+    assert proposal["amount_due"] == 1500 and "tap Confirm" in text and "₹1,500" in text

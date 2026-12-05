@@ -35,21 +35,31 @@ def test_persona_law_mapping_and_safety_are_shared_by_text_and_voice() -> None:
         assert "14416" in prompt and "112" in prompt
         assert "GUEST MODE" in prompt
     # guests never get booking instructions
-    assert "LAWYERS AND BOOKING" not in text
-    assert "LAWYERS AND BOOKING" not in voice
+    assert "ADVOCATES AND BOOKING" not in text
+    assert "ADVOCATES AND BOOKING" not in voice
 
 
-def test_booking_rules_require_fee_confirmation_for_citizens() -> None:
+def test_clients_get_neutral_advocate_rules_and_confirm_bookings_on_screen() -> None:
     text = build_text_system_prompt(tool_profile="full", is_guest=False, is_advocate=False)
-    assert "LAWYERS AND BOOKING" in text
-    assert "consultation fee" in text
+    assert "ADVOCATES AND BOOKING" in text and "find_advocates" in text
+    assert "Never call an advocate best, top" in text
+    assert "nothing is booked or charged until the user taps Confirm" in text
+    assert "Which city or district" in text  # ask for the place before searching
+
+
+def test_other_roles_are_pointed_to_find_an_advocate() -> None:
+    text = build_text_system_prompt(tool_profile="research", is_guest=False, is_advocate=False)
+    assert "Find an Advocate" in text and "find_advocates" not in text
+    voice = build_voice_system_prompt(is_guest=False, is_advocate=False, is_client=False)
+    assert "Find an Advocate" in voice and "propose_booking" not in voice
+    assert "propose_booking" in build_voice_system_prompt(is_guest=False, is_advocate=False, is_client=True)
 
 
 def test_tool_profiles_by_user_type() -> None:
     assert tool_profile_for(OrchestratorState(query="q", is_guest=True)) == "guest"
     assert tool_profile_for(OrchestratorState(query="q", user_role="citizen")) == "full"
-    assert tool_profile_for(OrchestratorState(query="q", user_role="advocate")) == "no_booking"
-    assert tool_profile_for(OrchestratorState(query="q", user_role="law_firm")) == "no_booking"
+    for role in ("advocate", "law_firm", "enterprise", "admin"):
+        assert tool_profile_for(OrchestratorState(query="q", user_role=role)) == "research"
 
 
 def test_guest_prompt_explains_the_pre_searched_sources() -> None:

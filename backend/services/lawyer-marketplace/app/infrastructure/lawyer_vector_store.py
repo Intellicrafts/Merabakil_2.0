@@ -23,18 +23,17 @@ def _lawyer_point_id(lawyer_id: uuid.UUID) -> str:
 
 
 def _build_embed_text(lawyer: Lawyer) -> str:
-    parts = [lawyer.full_name]
-    if lawyer.practice_areas:
-        parts.append("specializes in " + ", ".join(lawyer.practice_areas))
-    if lawyer.jurisdictions:
-        parts.append("practices in " + ", ".join(lawyer.jurisdictions))
-    if lawyer.city:
-        parts.append(f"based in {lawyer.city}")
+    """What a case description is compared with: the advocate's own profile facts
+    and bio — never an AI-written summary (it invented details)."""
+    parts = [", ".join(lawyer.practice_areas or []), ", ".join(lawyer.jurisdictions or [])]
+    place = ", ".join(p for p in (lawyer.city, getattr(lawyer, "location_state", None)) if p)
+    if place:
+        parts.append(place)
+    if getattr(lawyer, "languages", None):
+        parts.append(", ".join(lawyer.languages))
     if lawyer.bio:
         parts.append(lawyer.bio)
-    if lawyer.summary:
-        parts.append(lawyer.summary)
-    return ". ".join(parts)
+    return ". ".join(p for p in parts if p)
 
 
 class LawyerVectorStore:
@@ -86,13 +85,7 @@ class LawyerVectorStore:
                     "jurisdictions": list(lawyer.jurisdictions or []),
                     "city": lawyer.city or "",
                     "location_state": getattr(lawyer, "location_state", None) or "",
-                    "years_experience": lawyer.years_experience or 0,
-                    "rating": float(lawyer.rating or 0),
-                    "rating_count": lawyer.rating_count or 0,
                     "is_verified": bool(lawyer.is_verified),
-                    "hourly_rate": float(lawyer.hourly_rate) if lawyer.hourly_rate else None,
-                    "bio": lawyer.bio or "",
-                    "summary": lawyer.summary or "",
                 },
             )
             await self._qdrant.upsert([point])

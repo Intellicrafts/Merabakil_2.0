@@ -7,7 +7,7 @@ import { FIELD_ERROR_BORDER, FormField, fieldProps } from "@/components/ui/form-
 import { Input } from "@/components/ui/input";
 import { highCourtsForState } from "@/lib/courts";
 import { INDIAN_STATES } from "@/lib/indian-states";
-import { JURISDICTIONS } from "@/lib/mock/lawyers";
+import { COURTS } from "@/lib/legal-taxonomy";
 import { cn } from "@/lib/utils";
 
 import { PINCODE_RE, type SectionProps } from "./listing-form";
@@ -66,7 +66,7 @@ export function LocationFields({
         onChange("state", result.state);
         // Preselect the state's High Court only when no court is chosen yet.
         if (courtsRef.current.length === 0) {
-          const courts = highCourtsForState(result.state).filter((c) => (JURISDICTIONS as readonly string[]).includes(c));
+          const courts = highCourtsForState(result.state).filter((c) => (COURTS as readonly string[]).includes(c));
           if (courts.length) onChange("courts", courts);
         }
       } else {

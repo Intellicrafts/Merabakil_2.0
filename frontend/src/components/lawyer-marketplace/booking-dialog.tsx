@@ -1,8 +1,8 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { createPortal } from "react-dom";
-import { ArrowLeft, CalendarDays, Check, Clock3, FileText, Sparkles, X } from "lucide-react";
+import { ArrowLeft, CalendarDays, Check, Clock3, FileText, IndianRupee, Sparkles, X } from "lucide-react";
 
 import { LawyerAvatar } from "@/components/lawyer-marketplace/lawyer-avatar";
 import { Button } from "@/components/ui/button";
@@ -11,8 +11,8 @@ import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { useToast } from "@/components/ui/toast";
 import { AnalyticsEvents, bucketAmount, track } from "@/lib/analytics";
-import { bookAppointment, getStoredUser } from "@/lib/api";
-import type { LawyerProfile } from "@/lib/types";
+import { bookAppointment, getBookingQuote, getStoredUser } from "@/lib/api";
+import type { BookingQuote, LawyerProfile } from "@/lib/types";
 import { cn } from "@/lib/utils";
 
 const TIME_SLOTS = [
@@ -65,12 +65,15 @@ interface BookingDialogProps {
   lawyer: LawyerProfile | null;
   open: boolean;
   onClose: () => void;
-  onBooked: () => void;
+  /** Called with the created booking (its status says confirmed or requested). */
+  onBooked: (booking?: { status?: string }) => void;
   source?: "ai_match" | "manual";
   caseId?: string | null;
+  /** Start from details Saarthi prepared (the client's "Change" on a booking card). */
+  prefill?: { date?: string; slot?: string; matter?: string } | null;
 }
 
-export function BookingDialog({ lawyer, open, onClose, onBooked, source = "manual", caseId }: BookingDialogProps) {
+export function BookingDialog({ lawyer, open, onClose, onBooked, source = "manual", caseId, prefill }: BookingDialogProps) {
   const { toast } = useToast();
   const today = useMemo(() => localToday(), [open]);
   const [date, setDate] = useState(today);
@@ -80,6 +83,8 @@ export function BookingDialog({ lawyer, open, onClose, onBooked, source = "manua
   const [errors, setErrors] = useState<FieldErrors>({});
   const [submitting, setSubmitting] = useState(false);
   const [mounted, setMounted] = useState(false);
+  // What this client would pay — shown before they confirm (the first consultation is free).
+  const [quote, setQuote] = useState<BookingQuote | null>(null);
 
   useEffect(() => {
     setMounted(true);
@@ -92,16 +97,24 @@ export function BookingDialog({ lawyer, open, onClose, onBooked, source = "manua
       consultation_type: "lawyer",
     });
     const nextToday = localToday();
-    setDate(nextToday);
-    setSlot("Immediate");
-    setMatter("");
+    setDate(prefill?.date && prefill.date >= nextToday ? prefill.date : nextToday);
+    setSlot(prefill?.slot || "Immediate");
+    setMatter(prefill?.matter ?? "");
     setStep(0);
     setErrors({});
+    setQuote(null);
+    if (lawyer?.id) {
+      getBookingQuote(lawyer.id)
+        .then(setQuote)
+        .catch(() => setQuote(null));
+    }
     const prev = document.body.style.overflow;
     document.body.style.overflow = "hidden";
     return () => {
       document.body.style.overflow = prev;
     };
+    // Reset only when the dialog opens; the prefill and lawyer are read at that moment.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [open]);
 
   const matterLen = matter.trim().length;
@@ -134,6 +147,20 @@ export function BookingDialog({ lawyer, open, onClose, onBooked, source = "manua
     onClose();
   }
 
+  // Escape closes this dialog only — not voice mode or a drawer underneath it.
+  const closeRef = useRef(handleClose);
+  closeRef.current = handleClose;
+  useEffect(() => {
+    if (!open) return;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key !== "Escape" || submitting) return;
+      e.stopPropagation();
+      closeRef.current();
+    };
+    window.addEventListener("keydown", onKey, true);
+    return () => window.removeEventListener("keydown", onKey, true);
+  }, [open, submitting]);
+
   function goNext() {
     if (step === 0 && !validateWhen()) return;
     if (step === 1 && !validateMatter()) return;
@@ -165,11 +192,11 @@ export function BookingDialog({ lawyer, open, onClose, onBooked, source = "manua
     try {
       track(AnalyticsEvents.APPOINTMENT_PAYMENT_STARTED, {
         payment_type: "appointment",
-        price_bucket: bucketAmount(lawyer.hourly_rate_inr ?? 0),
+        price_bucket: bucketAmount(quote ? quote.amount_due : (lawyer.hourly_rate_inr ?? 0)),
         booking_source: source,
       });
       const user = getStoredUser();
-      await bookAppointment({
+      const booked = await bookAppointment({
         lawyer_id: lawyer.id,
         date,
         time_slot: slot,
@@ -178,17 +205,20 @@ export function BookingDialog({ lawyer, open, onClose, onBooked, source = "manua
         citizen_name: user?.full_name ?? "Citizen",
         case_id: caseId ?? null,
       });
+      const confirmed = booked.status === "confirmed";
       track(AnalyticsEvents.APPOINTMENT_BOOKED, {
         booking_source: source,
         appointment_mode: QUICK_SLOTS.has(slot.toLowerCase()) ? "immediate" : "scheduled",
-        booking_status: "confirmed",
+        booking_status: confirmed ? "confirmed" : "requested",
       });
       toast({
-        title: "Consultation booked",
-        description: `Your request with ${lawyer.full_name} is confirmed.`,
+        title: confirmed ? "Consultation booked" : "Request sent",
+        description: confirmed
+          ? `Your consultation with ${lawyer.full_name} is confirmed.`
+          : `${lawyer.full_name} will confirm your request shortly.`,
         variant: "success",
       });
-      onBooked();
+      onBooked(booked);
       onClose();
     } catch (err) {
       toast({
@@ -204,7 +234,8 @@ export function BookingDialog({ lawyer, open, onClose, onBooked, source = "manua
   if (!open || !lawyer || !mounted) return null;
 
   return createPortal(
-    <div className="fixed inset-0 z-[70] flex items-end justify-center sm:items-center sm:p-5">
+    // Above every other layer, including voice mode, which opens it from its cards.
+    <div className="fixed inset-0 z-[110] flex items-end justify-center sm:items-center sm:p-5">
       <button
         type="button"
         className="mp-modal-veil absolute inset-0"
@@ -215,7 +246,7 @@ export function BookingDialog({ lawyer, open, onClose, onBooked, source = "manua
         role="dialog"
         aria-modal="true"
         aria-labelledby="booking-title"
-        className="relative z-[71] flex max-h-[min(94vh,720px)] w-full max-w-lg flex-col overflow-hidden rounded-t-3xl border border-black/[0.08] bg-white shadow-[0_24px_80px_rgba(15,23,42,0.28)] dark:border-white/10 dark:bg-[hsl(220_14%_9%)] sm:rounded-3xl"
+        className="relative z-[111] flex max-h-[min(94vh,720px)] w-full max-w-lg flex-col overflow-hidden rounded-t-3xl border border-black/[0.08] bg-white shadow-[0_24px_80px_rgba(15,23,42,0.28)] dark:border-white/10 dark:bg-[hsl(220_14%_9%)] sm:rounded-3xl"
       >
         <div className="relative shrink-0 border-b border-black/[0.06] px-5 py-4 dark:border-white/[0.08]">
           <div className="pointer-events-none absolute inset-0 bg-gradient-to-br from-slate-500/[0.06] via-transparent to-transparent" />
@@ -232,8 +263,14 @@ export function BookingDialog({ lawyer, open, onClose, onBooked, source = "manua
                 <p className="mt-0.5 truncate text-[12px] text-muted-foreground">{lawyer.full_name}</p>
               </div>
             </div>
-            <Button variant="ghost" size="sm" className="h-8 w-8 shrink-0 rounded-full p-0" onClick={handleClose}>
-              <X className="h-4 w-4" />
+            <Button
+              variant="ghost"
+              size="sm"
+              className="h-8 w-8 shrink-0 rounded-full p-0"
+              onClick={handleClose}
+              aria-label="Close"
+            >
+              <X className="h-4 w-4" aria-hidden />
             </Button>
           </div>
           <ol className="relative mt-4 flex items-center gap-2">
@@ -400,6 +437,17 @@ export function BookingDialog({ lawyer, open, onClose, onBooked, source = "manua
                     Matter
                   </p>
                   <p className="mt-1 text-[13px] leading-relaxed">{matter.trim()}</p>
+                </div>
+                <div className="rounded-2xl border border-black/[0.06] px-4 py-3 dark:border-white/10">
+                  <p className="inline-flex items-center gap-1.5 text-[11px] font-medium text-muted-foreground">
+                    <IndianRupee className="h-3.5 w-3.5" />
+                    Fee
+                  </p>
+                  <p className="mt-1 text-[13px] font-medium">
+                    {quote?.first_free
+                      ? "Free — your first consultation"
+                      : `₹${Math.round(quote?.amount_due ?? lawyer.hourly_rate_inr ?? 0).toLocaleString("en-IN")} per consultation`}
+                  </p>
                 </div>
                 {!allValid && (
                   <p className="text-[11px] text-red-600 dark:text-red-400">

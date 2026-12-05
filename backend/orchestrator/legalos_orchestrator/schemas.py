@@ -69,6 +69,9 @@ class OrchestratorState(BaseModel):
     search_filters: SearchFilters = Field(default_factory=SearchFilters)
     history: list[ConversationMessage] = Field(default_factory=list)
     user_facts: list[str] = Field(default_factory=list)
+    # Advocates already shown in this conversation (kept by the research service
+    # per session), so "book the second one" works in later turns.
+    known_advocates: list[dict] = Field(default_factory=list)
 
     session_document_ids: list[str] = Field(default_factory=list)
     session_document_text: str = ""

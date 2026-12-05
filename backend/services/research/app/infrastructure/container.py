@@ -13,6 +13,7 @@ from app.infrastructure.memory import (
 from app.infrastructure.doc_index import DocumentContext
 from app.infrastructure.document_client import DocumentTextClient
 from app.infrastructure.memory.session_documents import SessionDocuments
+from app.infrastructure.memory.shown_advocates import ShownAdvocates
 from app.infrastructure.search_retriever import HttpSearchRetriever
 from legalos_common.clients import build_embedding_client, build_llm_client, build_tts_client
 from legalos_orchestrator import build_orchestrator
@@ -46,6 +47,7 @@ class Container:
         redis_client = self._build_redis(settings.redis_url)
         self.redis = redis_client  # exposed for rate limiting
         self.session_documents = SessionDocuments(redis_client)
+        self.shown_advocates = ShownAdvocates(redis_client, ttl=settings.session_ttl_seconds)
         self.document_texts = DocumentTextClient(settings.document_service_url)
         # User uploads: temporary per-user index in Redis — never the knowledge base.
         self.doc_context = DocumentContext(
