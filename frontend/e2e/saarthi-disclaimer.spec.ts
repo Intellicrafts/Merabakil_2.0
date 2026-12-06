@@ -31,14 +31,14 @@ async function loginCitizen(page: Page) {
 test.describe("Saarthi disclaimer banner", () => {
   test("empty state has no inline disclaimer copy", async ({ page }) => {
     await loginCitizen(page);
-    await page.goto("/mera-vakil");
+    await page.goto("/saarthi");
     await expect(page.getByRole("heading", { name: /^Saarthi$/i })).toBeVisible();
     await expect(page.getByText(/not a substitute for licensed legal advice/i)).not.toBeVisible();
   });
 
   test("disclaimer banner is dismissible and header stays visible", async ({ page }) => {
     await loginCitizen(page);
-    await page.goto("/mera-vakil");
+    await page.goto("/saarthi");
     const banner = page.getByRole("note");
     await expect(banner).toBeVisible();
     await expect(banner).toContainText(/informational guidance only/i);

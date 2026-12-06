@@ -85,10 +85,10 @@ test.describe("Google auth redirects", () => {
       });
     });
 
-    await page.goto("/auth/onboarding/role?next=%2Fmera-vakil");
+    await page.goto("/auth/onboarding/role?next=%2Fsaarthi");
     await page.getByRole("button", { name: /^Citizen/i }).click();
     await page.getByRole("checkbox", { name: /i agree to the/i }).check();
     await page.getByRole("button", { name: /continue to dashboard/i }).click();
-    await page.waitForURL(/\/mera-vakil\/?$/);
+    await page.waitForURL(/\/saarthi\/?$/);
   });
 });

@@ -27,7 +27,7 @@ import { CLARITY_MASK } from "@/lib/analytics/clarity-mask";
 import { clearSignupSource, setSignupSource, type SignupTrigger } from "@/lib/analytics/signup-source";
 
 /** Where the visitor lands after auth — Saarthi auto-sends the stashed question. */
-const NEXT = "/mera-vakil";
+const NEXT = "/saarthi";
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
 type Tab = "register" | "login";

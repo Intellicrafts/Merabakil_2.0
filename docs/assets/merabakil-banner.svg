@@ -1,4 +1,4 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="420" viewBox="0 0 1200 420" role="img" aria-label="MeraBakil 2.0  AI Legal Operating System for India">
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="420" viewBox="0 0 1200 420" role="img" aria-label="BoloVakil 2.0  AI Legal Operating System for India">
   <defs>
     <linearGradient id="bg" x1="0%" y1="0%" x2="100%" y2="100%">
       <stop offset="0%" stop-color="#0f172a"/>
@@ -25,7 +25,7 @@
     <path d="M36 18 L52 28 L52 48 L36 58 L20 48 L20 28 Z" fill="none" stroke="url(#accent)" stroke-width="3"/>
     <path d="M36 26 L44 31 L44 45 L36 50 L28 45 L28 31 Z" fill="url(#accent)" opacity="0.85"/>
   </g>
-  <text x="170" y="118" fill="#f8fafc" font-family="Segoe UI, Inter, Arial, sans-serif" font-size="54" font-weight="700">MeraBakil 2.0</text>
+  <text x="170" y="118" fill="#f8fafc" font-family="Segoe UI, Inter, Arial, sans-serif" font-size="54" font-weight="700">BoloVakil 2.0</text>
   <text x="172" y="162" fill="#cbd5e1" font-family="Segoe UI, Inter, Arial, sans-serif" font-size="22" font-weight="500">AI Legal Operating System for India</text>
   <text x="172" y="210" fill="#94a3b8" font-family="Segoe UI, Inter, Arial, sans-serif" font-size="17">Research · Mera Vakil · AI Courtroom · Documents · Cases · Knowledge Hub</text>
   <g transform="translate(172,248)">

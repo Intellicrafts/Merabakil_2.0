@@ -7,7 +7,7 @@ type InstallPromptEvent = Event & {
   userChoice: Promise<{ outcome: "accepted" | "dismissed" }>;
 };
 
-const DISMISS_KEY = "merabakil.install-banner-dismissed";
+const DISMISS_KEY = "bolovakil.comstall-banner-dismissed";
 
 function isStandalone(): boolean {
   if (typeof window === "undefined") return false;

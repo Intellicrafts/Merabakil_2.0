@@ -24,7 +24,7 @@ npm run check:links
 **Production env:**
 
 ```
-NEXT_PUBLIC_SITE_URL=https://merabakil.in
+NEXT_PUBLIC_SITE_URL=https://bolovakil.com
 NEXT_PUBLIC_GA_MEASUREMENT_ID=G-XXXXXXXXXX
 NEXT_PUBLIC_GA_ENABLED=true
 ```

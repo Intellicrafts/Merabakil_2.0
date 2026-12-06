@@ -70,13 +70,13 @@ describe("question_blocked reasons", () => {
 });
 
 describe("page_location sent to GA4", () => {
-  const origin = "https://merabakil.in";
+  const origin = "https://bolovakil.com";
 
   it("drops everything but attribution params", () => {
-    expect(analyticsUrl("https://merabakil.in/mera-vakil?q=my%20landlord%20kept%20my%20deposit&utm_source=google&gclid=C1#c=x", origin))
-      .toBe("https://merabakil.in/mera-vakil?utm_source=google&gclid=C1");
-    expect(analyticsUrl("https://merabakil.in/research?q=divorce+papers", origin)).toBe("https://merabakil.in/research");
-    expect(analyticsUrl("https://merabakil.in/mera-vakil?c=0f1e", origin)).toBe("https://merabakil.in/mera-vakil");
+    expect(analyticsUrl("https://bolovakil.com/saarthi?q=my%20landlord%20kept%20my%20deposit&utm_source=google&gclid=C1#c=x", origin))
+      .toBe("https://bolovakil.com/saarthi?utm_source=google&gclid=C1");
+    expect(analyticsUrl("https://bolovakil.com/research?q=divorce+papers", origin)).toBe("https://bolovakil.com/research");
+    expect(analyticsUrl("https://bolovakil.com/saarthi?c=0f1e", origin)).toBe("https://bolovakil.com/saarthi");
   });
 
   it("leaves other sites' referrers alone", () => {

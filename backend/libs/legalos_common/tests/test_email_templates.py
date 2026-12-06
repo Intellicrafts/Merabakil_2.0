@@ -14,7 +14,7 @@ from legalos_common.email.templates import (
     welcome_email,
 )
 
-FRONTEND = "https://merabakil.in"
+FRONTEND = "https://bolovakil.com"
 EMBEDDED_IMG = "data:image/png;base64,"
 
 

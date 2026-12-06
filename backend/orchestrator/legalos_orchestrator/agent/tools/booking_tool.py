@@ -26,7 +26,7 @@ _DATE = re.compile(r"^\d{4}-\d{2}-\d{2}$")
 
 def fee_words(quote: dict) -> str:
     if quote.get("first_free"):
-        return "free (their first consultation on MeraBakil)"
+        return "free (their first consultation on BoloVakil)"
     return f"₹{float(quote.get('amount_due') or 0):,.0f}"
 
 

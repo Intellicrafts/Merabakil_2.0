@@ -43,7 +43,7 @@ export function BrandLogo({
   className,
   force,
   size = "md",
-  alt = "Mera Bakil",
+  alt = "BoloVakil",
 }: {
   variant?: BrandLogoVariant;
   className?: string;
@@ -68,7 +68,7 @@ export function BrandLogo({
     >
       <AppIcon alt="" force={force} className={cn("brand-mark brand-mark-wordmark", scale.mark, "w-auto")} />
       <span className="flex min-w-0 flex-col justify-center leading-none">
-        <span className={cn("font-semibold tracking-tight", scale.title, titleClass(force))}>Mera Bakil</span>
+        <span className={cn("font-semibold tracking-tight", scale.title, titleClass(force))}>BoloVakil</span>
         <span className={cn("mt-1 font-medium tracking-[0.01em]", scale.tag, tagClass(force))}>
           Legal Help. Made Simple.
         </span>

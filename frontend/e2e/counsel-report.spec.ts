@@ -60,7 +60,7 @@ function createRecordingPdf(): { pdf: CounselPdfDoc; texts: string[] } {
 
 test("counsel report plaintext includes question, answer, source, disclaimer", () => {
   const text = formatCounselReportPlaintext(PAYLOAD);
-  expect(text).toContain("MeraBakil");
+  expect(text).toContain("BoloVakil");
   expect(text).toContain("Can I send a legal notice for deposit?");
   expect(text).toContain("Transfer of Property Act");
   expect(text).toContain("Not legal advice");
@@ -75,7 +75,7 @@ test("jsPDF builder writes question, answer, source, and disclaimer", () => {
   expect(drawn).toContain("Transfer of Property Act");
   expect(drawn).toContain("Yes, under the Transfer of Property Act.");
   expect(drawn).toContain("Informational only. Not legal advice.");
-  expect(drawn).toContain("merabakil.in");
+  expect(drawn).toContain("bolovakil.com");
 });
 
 test("conversation plaintext includes every turn, source, and disclaimer", () => {
@@ -96,5 +96,5 @@ test("jsPDF builder writes every conversation turn", () => {
   expect(drawn).toContain("Usually 15 days");
   expect(drawn).toContain("Serve the notice");
   expect(drawn).toContain("Informational only. Not legal advice.");
-  expect(drawn).toContain("merabakil.in");
+  expect(drawn).toContain("bolovakil.com");
 });

@@ -1,12 +1,12 @@
 import { SITE } from "@/lib/site-metadata";
 
-/** Brand-name spelling variants so Google associates "Mera Bakil" (spaced),
- *  "Mera Vakil", etc. with the same entity as the domain token "merabakil". */
+/** Spelling variants of the name, plus the former name (MeraBakil), so search
+ *  engines treat them as the same organisation as bolovakil.com. */
 export const BRAND_ALTERNATE_NAMES = [
+  "Bolo Vakil",
+  "bolovakil",
+  "MeraBakil",
   "Mera Bakil",
-  "Mera Vakil",
-  "MeraVakil",
-  "merabakil",
 ];
 
 export function getOrganizationSchema() {
@@ -23,7 +23,7 @@ export function getOrganizationSchema() {
       height: 630,
     },
     description: SITE.description,
-    sameAs: [`https://twitter.com/merabakil`],
+    sameAs: [`https://twitter.com/bolovakil`],
     address: {
       "@type": "PostalAddress",
       addressCountry: "IN",
@@ -57,10 +57,10 @@ export function getFAQPageSchema() {
     mainEntity: [
       {
         "@type": "Question",
-        name: "What is MeraBakil?",
+        name: "What is BoloVakil?",
         acceptedAnswer: {
           "@type": "Answer",
-          text: "MeraBakil is India's legal AI platform that connects citizens with relevant lawyers and provides AI-powered legal guidance through Saarthi, our AI legal assistant.",
+          text: "BoloVakil is India's legal AI platform that connects citizens with relevant lawyers and provides AI-powered legal guidance through Saarthi, our AI legal assistant.",
         },
       },
       {
@@ -73,7 +73,7 @@ export function getFAQPageSchema() {
       },
       {
         "@type": "Question",
-        name: "How do I find an advocate on MeraBakil?",
+        name: "How do I find an advocate on BoloVakil?",
         acceptedAnswer: {
           "@type": "Answer",
           text: "You can use our advocate marketplace to search and filter lawyers by practice area, experience, location, and availability. You can also use AI matching to get personalized recommendations.",
@@ -109,10 +109,10 @@ export function getSoftwareApplicationSchema() {
     "@context": "https://schema.org",
     "@type": "SoftwareApplication",
     name: "Saarthi — AI Legal Assistant",
-    description: "Ask legal questions in plain language. Get cited answers grounded in Indian law from MeraBakil's Saarthi AI assistant.",
+    description: "Ask legal questions in plain language. Get cited answers grounded in Indian law from BoloVakil's Saarthi AI assistant.",
     applicationCategory: "LegalApplication",
     operatingSystem: "Web",
-    url: `${SITE.url}/mera-vakil`,
+    url: `${SITE.url}/saarthi`,
     offers: {
       "@type": "Offer",
       price: "0",

@@ -16,7 +16,7 @@ const NAV_LINKS = [
   { href: "#how-it-works", label: "How it works" },
   { href: "#roles", label: "Who it's for" },
   { href: "#features", label: "Services" },
-  { href: "#trust", label: "Why MeraBakil" },
+  { href: "#trust", label: "Why BoloVakil" },
   { href: "/legal-guides", label: "Legal Guides" },
   { href: "/faq", label: "FAQ" },
 ];
@@ -40,7 +40,7 @@ export function MarketingShell({ children }: MarketingShellProps) {
     <div className="min-h-screen bg-background">
       <header className="app-topbar sticky top-0 z-50">
         <div className="mx-auto flex h-16 max-w-6xl items-center justify-between px-4 md:px-6">
-          <Link href="/" className="brand-lockup-tight flex items-center" aria-label="Mera Bakil home">
+          <Link href="/" className="brand-lockup-tight flex items-center" aria-label="BoloVakil home">
             <BrandLogo variant="mark" className="h-8 w-8 sm:hidden" />
             <BrandLogo variant="wordmark" size="md" className="hidden sm:inline-flex" />
           </Link>
@@ -73,7 +73,7 @@ export function MarketingShell({ children }: MarketingShellProps) {
               <button
                 type="button"
                 onClick={() => void install()}
-                aria-label="Install Mera Bakil app"
+                aria-label="Install BoloVakil app"
                 title="Install app"
                 className="nav-install-btn"
               >
@@ -188,7 +188,7 @@ export function MarketingShell({ children }: MarketingShellProps) {
                 className="nav-install-btn-mobile"
               >
                 <Download className="h-4 w-4 shrink-0" strokeWidth={2} aria-hidden />
-                <span>Install Mera Bakil App</span>
+                <span>Install BoloVakil App</span>
               </button>
             )}
           </nav>

@@ -93,7 +93,7 @@ export default function LegalGuidesPage() {
             Ask Saarthi AI any legal question. Get instant answers grounded in Indian law with citations to relevant acts and case law.
           </p>
           <Button asChild size="lg" className="rounded-full">
-            <Link href="/mera-vakil">Ask Saarthi AI</Link>
+            <Link href="/saarthi">Ask Saarthi AI</Link>
           </Button>
         </div>
       </div>

@@ -1,4 +1,4 @@
-name: Deploy — GCP (merabakil.in) [Build on VM]
+name: Deploy — GCP (bolovakil.com) [Build on VM]
 
 on:
   workflow_dispatch:   # manual trigger only
@@ -9,7 +9,7 @@ concurrency:
 
 jobs:
   deploy:
-    name: Deploy to GCE (merabakil.in)
+    name: Deploy to GCE (bolovakil.com)
     runs-on: ubuntu-latest
 
     steps:

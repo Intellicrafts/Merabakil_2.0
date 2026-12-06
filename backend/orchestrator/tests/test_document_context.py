@@ -30,6 +30,8 @@ def test_persona_law_mapping_and_safety_are_shared_by_text_and_voice() -> None:
     for prompt in (text, voice):
         assert "Saarthi" in prompt
         assert "Mera Vakil" not in prompt and "Bakilat" not in prompt
+        assert "BoloVakil (bolovakil.com)" in prompt
+        assert "MeraBakil" not in prompt and "merabakil" not in prompt
         assert "Bharatiya Nyaya Sanhita" in prompt
         assert "1 July 2024" in prompt
         assert "14416" in prompt and "112" in prompt

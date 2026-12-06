@@ -29,7 +29,7 @@ export function DashboardContinueCard({
   if (!lastCounsel) {
     return (
       <Link
-        href="/mera-vakil"
+        href="/saarthi"
         className={cn(
           "dash-card-in group flex min-h-14 items-center justify-between gap-4 rounded-3xl border border-dashed border-black/[0.08] bg-white/40 px-5 py-4",
           "transition-transform duration-150 hover:border-black/[0.12] hover:bg-white/70 active:scale-[0.97]",
@@ -54,7 +54,7 @@ export function DashboardContinueCard({
   const matter = MATTER_TYPES.find((m) => m.id === lastCounsel.matterType);
 
   function resume() {
-    router.push(`/mera-vakil?c=${lastCounsel!.id}`);
+    router.push(`/saarthi?c=${lastCounsel!.id}`);
   }
 
   return (

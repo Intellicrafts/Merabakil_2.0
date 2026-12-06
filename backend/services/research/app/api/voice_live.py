@@ -99,7 +99,7 @@ _WEB_SEARCH = {
 _FIND_ADVOCATES = {
     "name": "find_advocates",
     "description": (
-        "Find verified advocates on MeraBakil who handle this kind of case where the user is. Only "
+        "Find verified advocates on BoloVakil who handle this kind of case where the user is. Only "
         "when the matter needs an advocate or the user asks for one. Ask for the state and city first "
         "if you don't know them."
     ),

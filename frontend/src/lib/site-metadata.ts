@@ -3,18 +3,18 @@ import type { Metadata } from "next";
 import { BRAND_ASSET_VERSION, brandAssets, brandUrl } from "@/lib/brand-assets";
 
 export const SITE = {
-  name: "MeraBakil",
-  url: process.env.NEXT_PUBLIC_SITE_URL ?? "https://merabakil.in",
+  name: "BoloVakil",
+  url: process.env.NEXT_PUBLIC_SITE_URL ?? "https://bolovakil.com",
   description:
     "India's legal AI platform — cited answers, verified lawyers, and case management grounded in Indian law.",
   ogImage: brandAssets.og,
   locale: "en_IN",
-  twitterHandle: "@merabakil",
+  twitterHandle: "@bolovakil",
 } as const;
 
 export const LEGAL_VERSIONS = {
-  terms: "1.0",
-  privacy: "1.1",
+  terms: "1.1",
+  privacy: "1.2",
 } as const;
 
 export const NOINDEX: Metadata["robots"] = { index: false, follow: false };
@@ -33,8 +33,8 @@ export function pageMetadata({
   const fullTitle = title === SITE.name ? title : `${title} | ${SITE.name}`;
 
   return {
-    // `absolute` opts out of the root layout's `%s | MeraBakil` template so the
-    // suffix isn't appended twice ("… | MeraBakil | MeraBakil").
+    // `absolute` opts out of the root layout's `%s | BoloVakil` template so the
+    // suffix isn't appended twice ("… | BoloVakil | BoloVakil").
     title: { absolute: fullTitle },
     description,
     alternates: { canonical: path },
@@ -63,12 +63,11 @@ export const rootMetadata: Metadata = {
     default: `${SITE.name} — AI Legal Assistant, India`,
     template: `%s | ${SITE.name}`,
   },
-  description: "MeraBakil — India's AI legal platform. Ask Saarthi AI legal questions, find verified advocates, get legal guidance grounded in Indian law. Free consultation.",
+  description: "BoloVakil — India's AI legal platform. Ask Saarthi AI legal questions, find verified advocates, get legal guidance grounded in Indian law. Free consultation.",
   keywords: [
-    "MeraBakil",
-    "Mera Bakil",
-    "Mera Vakil",
-    "merabakil",
+    "BoloVakil",
+    "Bolo Vakil",
+    "bolovakil",
     "online lawyer India",
     "AI legal assistant India",
     "find advocate India",
@@ -81,17 +80,17 @@ export const rootMetadata: Metadata = {
   alternates: { canonical: "/" },
   openGraph: {
     title: `${SITE.name} — AI Legal Assistant & Advocate Marketplace`,
-    description: "MeraBakil: instant legal guidance from Saarthi AI, verified advocates, and expert help grounded in Indian law.",
+    description: "BoloVakil: instant legal guidance from Saarthi AI, verified advocates, and expert help grounded in Indian law.",
     url: "/",
     siteName: SITE.name,
     locale: SITE.locale,
     type: "website",
-    images: [{ url: SITE.ogImage, width: 1200, height: 630, alt: "MeraBakil (Mera Bakil) - India's Legal AI Platform" }],
+    images: [{ url: SITE.ogImage, width: 1200, height: 630, alt: "BoloVakil - India's Legal AI Platform" }],
   },
   twitter: {
     card: "summary_large_image",
     title: `${SITE.name} — AI Legal Assistant & Advocate Marketplace`,
-    description: "MeraBakil: instant legal guidance from Saarthi AI, verified advocates, and expert help grounded in Indian law.",
+    description: "BoloVakil: instant legal guidance from Saarthi AI, verified advocates, and expert help grounded in Indian law.",
     images: [SITE.ogImage],
   },
   appleWebApp: {

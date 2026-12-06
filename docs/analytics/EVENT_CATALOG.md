@@ -1,4 +1,4 @@
-# GA4 Event Catalog — MeraBakil
+# GA4 Event Catalog — BoloVakil
 
 Events using `object_action` naming. All payloads pass through `sanitizeParams()` — forbidden keys (PII, legal content) are stripped.
 

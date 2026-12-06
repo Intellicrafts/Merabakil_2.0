@@ -1,7 +1,7 @@
 name: merabakil
 
 # ---------------------------------------------------------------------------
-# Production stack — merabakil.in
+# Production stack — bolovakil.com
 # 13 containers: postgres, redis, auth, billing, search, research,
 #                marketplace, case, document, ingestion, satyapan, frontend, nginx
 #
@@ -46,9 +46,9 @@ services:
       timeout: 3s
       retries: 10
 
-  # Object storage is Google Cloud Storage (buckets merabakil-documents +
-  # merabakil-public). The app authenticates via the VM's attached
-  # merabakil-storage service account (ADC) — no MinIO container needed.
+  # Object storage is Google Cloud Storage (buckets bolovakil-documents +
+  # bolovakil-public). The app authenticates via the VM's attached
+  # bolovakil-storage service account (ADC) — no MinIO container needed.
 
   # ── Application services ──────────────────────────────────────────────────
 
@@ -143,7 +143,7 @@ services:
       MARKETPLACE_NATIVE: "false"
       BILLING_SERVICE_URL: "http://billing:8000"
       SATYAPAN_URL: "http://satyapan:8000"
-      MARKETPLACE_PUBLIC_URL: "https://merabakil.in/svc/marketplace"
+      MARKETPLACE_PUBLIC_URL: "https://bolovakil.com/svc/marketplace"
     depends_on:
       postgres: { condition: service_healthy }
       auth:     { condition: service_healthy }
@@ -256,7 +256,7 @@ services:
         NEXT_PUBLIC_GOOGLE_ADS_ID:             ${NEXT_PUBLIC_GOOGLE_ADS_ID:-}
         NEXT_PUBLIC_GUEST_VOICE:               ${NEXT_PUBLIC_GUEST_VOICE:-false}
         NEXT_PUBLIC_TURNSTILE_SITE_KEY:        ${NEXT_PUBLIC_TURNSTILE_SITE_KEY:-}
-        NEXT_PUBLIC_SITE_URL:                  ${NEXT_PUBLIC_SITE_URL:-https://merabakil.in}
+        NEXT_PUBLIC_SITE_URL:                  ${NEXT_PUBLIC_SITE_URL:-https://bolovakil.com}
     image: merabakil/frontend:latest
     env_file: .env
     environment:

@@ -1,9 +1,9 @@
 <p align="center">
-  <img src="docs/assets/merabakil-banner.svg" alt="MeraBakil 2.0 — AI Legal Operating System for India" width="100%" />
+  <img src="docs/assets/merabakil-banner.svg" alt="BoloVakil 2.0 — AI Legal Operating System for India" width="100%" />
 </p>
 
 <p align="center">
-  <strong>MeraBakil 2.0</strong> — an AI-native legal operating system for Citizens, Advocates, Law Firms, and Enterprises in India.
+  <strong>BoloVakil 2.0</strong> — an AI-native legal operating system for Citizens, Advocates, Law Firms, and Enterprises in India.
 </p>
 
 <p align="center">
@@ -22,11 +22,11 @@
 
 ## Overview
 
-MeraBakil 2.0 (AI Legal OS) delivers production-grade legal intelligence with **full citation and source attribution**. Every research answer, Mera Vakil conversation, and courtroom simulation is designed to be **grounded in retrieved legal material** — not fabricated responses.
+BoloVakil 2.0 (AI Legal OS) delivers production-grade legal intelligence with **full citation and source attribution**. Every research answer, Saarthi conversation, and courtroom simulation is designed to be **grounded in retrieved legal material** — not fabricated responses.
 
 | Capability | Description |
 |------------|-------------|
-| **Mera Vakil** | Conversational legal AI with citations, streaming answers, and read-aloud |
+| **Saarthi** | Conversational legal AI with citations, streaming answers, and read-aloud |
 | **Research Console** | Deep grounded research with confidence scoring and live pipeline |
 | **AI Courtroom** | Simulated hearings with Judge & Advocate AI agents (Gemini-powered) |
 | **Documents** | Upload, manage, and query your legal documents |
@@ -36,7 +36,7 @@ MeraBakil 2.0 (AI Legal OS) delivers production-grade legal intelligence with **
 | **Role-Based Access** | Citizen, Advocate, Law Firm, Enterprise, Admin workspaces |
 
 <p align="center">
-  <img src="frontend/public/dashboard/mera-vakil-hero.svg" alt="Mera Vakil workspace" width="32%" />
+  <img src="frontend/public/dashboard/mera-vakil-hero.svg" alt="Saarthi workspace" width="32%" />
   &nbsp;
   <img src="frontend/public/courtroom/courtroom-hero.svg" alt="AI Courtroom" width="32%" />
   &nbsp;
@@ -82,10 +82,10 @@ flowchart LR
 | Role | Workspaces |
 |------|------------|
 | **Admin** | All modules + User Management + Knowledge Hub |
-| **Law Firm** | Mera Vakil, Courtroom, Research, Cases, Documents, Knowledge Hub |
-| **Advocate** | Mera Vakil, Courtroom, Research, Cases, Documents |
-| **Enterprise** | Mera Vakil, Courtroom, Research, Documents |
-| **Citizen** | Mera Vakil, Research, Marketplace, Cases |
+| **Law Firm** | Saarthi, Courtroom, Research, Cases, Documents, Knowledge Hub |
+| **Advocate** | Saarthi, Courtroom, Research, Cases, Documents |
+| **Enterprise** | Saarthi, Courtroom, Research, Documents |
+| **Citizen** | Saarthi, Research, Marketplace, Cases |
 
 Register at `/register` and choose your role. Permissions are enforced server-side via JWT claims.
 
@@ -155,7 +155,7 @@ This will:
 | Service | URL |
 |---------|-----|
 | **Frontend** | http://localhost:3000 |
-| **Mera Vakil** | http://localhost:3000/mera-vakil |
+| **Saarthi** | http://localhost:3000/saarthi |
 | **AI Courtroom** | http://localhost:3000/courtroom |
 | **Dashboard** | http://localhost:3000/dashboard |
 | Auth API docs | http://localhost:8001/docs |
@@ -218,7 +218,7 @@ make embed-corpus SOURCE="Indian_constitution/Indian_constitution.json"
 
 | Feature | Data source |
 |---------|-------------|
-| Research, Mera Vakil, Search | Real corpus + Gemini (when stubs off) |
+| Research, Saarthi, Search | Real corpus + Gemini (when stubs off) |
 | AI Courtroom | Gemini LLM adapter (live) or offline fallback |
 | Knowledge Hub ingest | Real PDF/JSON parsing + embedding |
 | Lawyer Marketplace profiles | Sample UI data (backend service pending) |
@@ -347,5 +347,5 @@ Proprietary — © Intellicrafts. All rights reserved unless otherwise specified
 ---
 
 <p align="center">
-  <strong>MeraBakil 2.0</strong> · Built for India's legal ecosystem · Grounded · Cited · Role-aware
+  <strong>BoloVakil 2.0</strong> · Built for India's legal ecosystem · Grounded · Cited · Role-aware
 </p>

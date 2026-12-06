@@ -67,7 +67,7 @@ export function FeaturesSection() {
             Everything your matter needs — now and next
           </h2>
           <p className="mx-auto mt-3 max-w-xl text-[13px] text-muted-foreground sm:text-base">
-            The guidance and matching you just saw are the start; MeraBakil grows with your matter.
+            The guidance and matching you just saw are the start; BoloVakil grows with your matter.
           </p>
         </div>
 
@@ -120,7 +120,7 @@ export function TrustSection() {
     <section id="trust" className="px-4 py-20 md:px-6">
       <div className="mx-auto max-w-6xl">
         <div className="mb-12 text-center">
-          <p className="text-xs font-medium text-muted-foreground">Why MeraBakil</p>
+          <p className="text-xs font-medium text-muted-foreground">Why BoloVakil</p>
           <h2 className="mt-2 text-xl font-semibold tracking-tight sm:text-3xl">
             Built to be trusted with your matter
           </h2>

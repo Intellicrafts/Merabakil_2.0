@@ -1,12 +1,12 @@
-import { MeraVakilClientLayout } from "@/app/mera-vakil/client-layout";
+import { MeraVakilClientLayout } from "@/app/saarthi/client-layout";
 import { pageMetadata } from "@/lib/site-metadata";
 import { getSoftwareApplicationSchema } from "@/lib/schema-markup";
 
 export const metadata = pageMetadata({
   title: "Saarthi — AI Legal Assistant",
   description:
-    "Ask legal questions in plain language. Get cited answers grounded in Indian law from MeraBakil's Saarthi AI assistant.",
-  path: "/mera-vakil",
+    "Ask legal questions in plain language. Get cited answers grounded in Indian law from BoloVakil's Saarthi AI assistant.",
+  path: "/saarthi",
 });
 
 export default function MeraVakilLayout({ children }: { children: React.ReactNode }) {

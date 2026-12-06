@@ -4,7 +4,7 @@ import { pageMetadata } from "@/lib/site-metadata";
 
 export const metadata = pageMetadata({
   title: "Terms of Service",
-  description: "Terms governing your use of MeraBakil, including AI disclaimers and beta conditions.",
+  description: "Terms governing your use of BoloVakil, including AI disclaimers and beta conditions.",
   path: "/terms",
 });
 

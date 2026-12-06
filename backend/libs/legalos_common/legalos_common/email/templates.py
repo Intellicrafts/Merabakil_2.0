@@ -121,7 +121,7 @@ def password_reset_email(
         "password_reset.html",
         **_ctx(
             frontend_url,
-            preheader="Reset your MeraBakil password within 1 hour.",
+            preheader="Reset your BoloVakil password within 1 hour.",
             full_name=full_name,
             reset_url=reset_url,
         ),

@@ -2,15 +2,15 @@
 
 ## General
 
-### What is MeraBakil?
+### What is BoloVakil?
 
-MeraBakil is India's legal AI platform. It helps citizens and advocates with AI-powered legal guidance (Saarthi), case tracking, and connecting with verified advocates.
+BoloVakil (formerly MeraBakil) is India's legal AI platform, operated by BoloVakil Pvt. Ltd. It helps citizens and advocates with AI-powered legal guidance (Saarthi), case tracking, and connecting with verified advocates.
 
-### Is MeraBakil a law firm?
+### Is BoloVakil a law firm?
 
-No. MeraBakil is a technology platform. We provide informational AI guidance and tools — not legal advice or representation. For advice on your specific situation, consult a licensed advocate.
+No. BoloVakil is a technology platform. We provide informational AI guidance and tools — not legal advice or representation. For advice on your specific situation, consult a licensed advocate.
 
-### Is MeraBakil free during beta?
+### Is BoloVakil free during beta?
 
 Core features are available during our open beta. Some features (such as certain AI queries) may use wallet credits. Fees, if any, are shown before you incur them.
 
@@ -40,13 +40,13 @@ Yes. Google Sign-In is supported. If you're new, you'll choose your account type
 
 ### How do I delete my account?
 
-Contact **admin@merabakil.in** to request account and data deletion. We will process requests in accordance with the DPDP Act.
+Contact **admin@bolovakil.com** to request account and data deletion. We will process requests in accordance with the DPDP Act.
 
 ## Marketplace & advocates
 
-### Are advocates on MeraBakil verified?
+### Are advocates on BoloVakil verified?
 
-Advocates register with their Bar Council details. During beta, verification processes are evolving. MeraBakil facilitates connections but does not employ or guarantee advocates.
+Advocates register with their Bar Council details. During beta, verification processes are evolving. BoloVakil facilitates connections but does not employ or guarantee advocates.
 
 ### How do consultations work?
 
@@ -54,13 +54,13 @@ You can search advocates by practice area, book an appointment, and join a consu
 
 ## Privacy & cookies
 
-### Does MeraBakil use cookies?
+### Does BoloVakil use cookies?
 
 We use essential cookies for sign-in and preferences. With your consent, we also use analytics (Google Analytics 4) to improve the product. You can choose **Necessary only** in the cookie banner to decline optional analytics.
 
 ### How do I contact the Grievance Officer?
 
-Email **admin@merabakil.in**. We respond within 30 days as required under the DPDP Act.
+Email **admin@bolovakil.com**. We respond within 30 days as required under the DPDP Act.
 
 ## Technical
 
@@ -70,4 +70,4 @@ Modern browsers (Chrome, Firefox, Safari, Edge) on desktop and mobile. For the b
 
 ### The app isn't working. What should I do?
 
-Try refreshing the page or signing out and back in. If the issue persists, email **admin@merabakil.in** with a description of the problem and your browser/device details.
+Try refreshing the page or signing out and back in. If the issue persists, email **admin@bolovakil.com** with a description of the problem and your browser/device details.

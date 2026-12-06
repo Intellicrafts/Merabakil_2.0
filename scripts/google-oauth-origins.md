@@ -9,8 +9,8 @@ Use the **same Client ID** everywhere.
 |--------|------|
 | `http://localhost:3000` | Local dev (`make native`) — **use this URL, not 127.0.0.1** |
 | `http://127.0.0.1:3000` | Optional backup (app auto-redirects to localhost) |
-| `https://merabakil.in` | Production |
-| `https://www.merabakil.in` | Production if www is used |
+| `https://bolovakil.com` | Production |
+| `https://www.bolovakil.com` | Production if www is used |
 | `https://YOUR-NAME.trycloudflare.com` | Public tunnel (`make public`) — add each new tunnel URL |
 
 ## Google Cloud Console steps
@@ -40,7 +40,7 @@ Google compares the browser origin **exactly** (scheme + host + port).
 
 - Open **`http://localhost:3000/login`** — not `127.0.0.1` (middleware redirects automatically)
 - For **`make public`**: copy the `https://….trycloudflare.com` URL from the terminal and add it to JavaScript origins
-- For **production**: ensure `https://merabakil.in` (and `www` if used) are listed
+- For **production**: ensure `https://bolovakil.com` (and `www` if used) are listed
 
 ## Production build
 

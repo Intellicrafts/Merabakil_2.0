@@ -64,7 +64,7 @@ const ROLE_PRIORITY: PrimaryRole[] = [
 
 const ALL_MODULES: DashboardModule[] = [
   {
-    href: "/mera-vakil",
+    href: "/saarthi",
     title: "Saarthi",
     description: "Your AI legal counsel — ask any question, get cited answers.",
     icon: Sparkles,
@@ -163,7 +163,7 @@ const ROLE_CONFIG: Record<
     headline: "Admin console",
     subtitle: "Users, Saarthi chats, appointments, and wallet operations.",
     moduleHrefs: [
-      "/mera-vakil",
+      "/saarthi",
       "/admin/users",
       "/admin/chat-ops",
       "/admin/appointments",
@@ -174,7 +174,7 @@ const ROLE_CONFIG: Record<
     headline: "Legal counsel, simplified",
     subtitle: "AI-powered guidance and expert advocates when you need them.",
     moduleHrefs: [
-      "/mera-vakil",
+      "/saarthi",
       "/research",
       "/lawyer-marketplace",
       "/documents",
@@ -185,7 +185,7 @@ const ROLE_CONFIG: Record<
     headline: "Early access for your firm",
     subtitle: "Research, find advocates, and manage your matters.",
     moduleHrefs: [
-      "/mera-vakil",
+      "/saarthi",
       "/research",
       "/lawyer-marketplace",
       "/cases",
@@ -198,7 +198,7 @@ const ROLE_CONFIG: Record<
     headline: "Your client pipeline",
     subtitle: "Find new cases, manage consultations, and grow your practice.",
     moduleHrefs: [
-      "/mera-vakil",
+      "/saarthi",
       "/appointments",
       "/cases",
       "/wallet",
@@ -207,7 +207,7 @@ const ROLE_CONFIG: Record<
   citizen: {
     headline: "Welcome to the beta",
     subtitle: "AI-powered legal guidance and verified advocates, at your fingertips.",
-    moduleHrefs: ["/mera-vakil", "/lawyer-marketplace", "/cases", "/wallet"],
+    moduleHrefs: ["/saarthi", "/lawyer-marketplace", "/cases", "/wallet"],
   },
 };
 

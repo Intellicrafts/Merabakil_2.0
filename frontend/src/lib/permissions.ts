@@ -47,7 +47,7 @@ export function canBookConsultations(
 }
 
 const FEATURE_GATE: Partial<Record<string, boolean>> = {
-  "/mera-vakil":         FEATURES.SAARTHI,
+  "/saarthi":         FEATURES.SAARTHI,
   "/research":           FEATURES.RESEARCH_CONSOLE,
   "/lawyer-marketplace": FEATURES.MARKETPLACE,
   "/wallet":             FEATURES.WALLET,
@@ -61,7 +61,7 @@ const ROUTE_RULES: { pattern: RegExp; permission: PermissionCode | null }[] = [
   { pattern: /^\/reset-password$/, permission: null },
   { pattern: /^\/auth\/onboarding/, permission: null },
   { pattern: /^\/dashboard$/, permission: null },
-  { pattern: /^\/mera-vakil$/, permission: Permission.RESEARCH_READ },
+  { pattern: /^\/saarthi$/, permission: Permission.RESEARCH_READ },
   { pattern: /^\/research$/, permission: Permission.RESEARCH_READ },
   { pattern: /^\/lawyer-marketplace$/, permission: Permission.RESEARCH_READ },
   { pattern: /^\/appointments(\/.*)?$/, permission: Permission.RESEARCH_READ },

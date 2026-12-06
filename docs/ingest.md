@@ -1,6 +1,6 @@
 # Corpus ingestion guide
 
-How to ingest the Indian legal corpus into MeraBakil / AI Legal OS — full corpus, incremental updates, single files, and native dev embedding cache.
+How to ingest the Indian legal corpus into BoloVakil / AI Legal OS — full corpus, incremental updates, single files, and native dev embedding cache.
 
 > Implementation note: incremental cache, upsert-by-`source_uri`, and manual re-index APIs are live. See commands below.
 

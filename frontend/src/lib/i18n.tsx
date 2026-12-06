@@ -37,7 +37,7 @@ const en = {
   },
   auth: {
     welcomeBack: "Welcome back",
-    signInToAccount: "Sign in to your MeraBakil account",
+    signInToAccount: "Sign in to your BoloVakil account",
     dontHaveAccount: "Don't have an account?",
     createOne: "Create one",
     alreadyHaveAccount: "Already have an account?",
@@ -51,7 +51,7 @@ const en = {
     createAccount: "Create account",
     creatingAccount: "Creating account…",
     createYourAccount: "Create your account",
-    joinMeraBakil: "Join MeraBakil — choose your role",
+    joinBoloVakil: "Join BoloVakil — choose your role",
     fullName: "Full name",
     iAm: "I am a",
     citizen: "Citizen",
@@ -299,7 +299,7 @@ const en = {
     matchedFor: "Matched for",
     changeMatch: "Change",
     matchNoteNeutral:
-      "Shown because their details match your case. MeraBakil doesn't rank or endorse advocates, and no advocate pays to appear.",
+      "Shown because their details match your case. BoloVakil doesn't rank or endorse advocates, and no advocate pays to appear.",
     matchScopeOther: "Nobody in {place} handles this yet — these advocates practise elsewhere.",
     yourArea: "your area",
     matchScopeUnknown: "These advocates are from across India. Share your city to see advocates near you.",
@@ -471,13 +471,13 @@ const en = {
       "Free chats reset at midnight IST. Sign up free to keep chatting now — your question is saved and continues right after.",
     botCheckTitle: "Quick check before we continue",
     botCheckBody:
-      "Many people are using MeraBakil from your network right now. Confirm you're human to keep chatting — it doesn't use a free chat.",
+      "Many people are using BoloVakil from your network right now. Confirm you're human to keep chatting — it doesn't use a free chat.",
     guestNudge: "Free preview — sign up to save this chat and talk to a verified advocate.",
   },
   consent: {
     title: "We use cookies",
     description:
-      "Optional analytics and advertising cookies help us measure and improve MeraBakil. This includes anonymised session recordings and heatmaps — your chats, documents and case details are always hidden from them.",
+      "Optional analytics and advertising cookies help us measure and improve BoloVakil. This includes anonymised session recordings and heatmaps — your chats, documents and case details are always hidden from them.",
     privacyPolicy: "Privacy Policy",
     necessaryOnly: "Necessary only",
     acceptAll: "Accept all",
@@ -549,7 +549,7 @@ const en = {
   },
   wallet: {
     walletBalance: "Wallet Balance",
-    availableBalance: "MeraBakil Points · available balance",
+    availableBalance: "BoloVakil Points · available balance",
     rechargeSoon: "Points recharge — coming soon",
     rechargeDesc: "We’re building a secure top-up experience. Your current balance is ready to use — any unused points will carry forward once recharge goes live.",
     transactionHistory: "Transaction History",
@@ -835,7 +835,7 @@ const hi: typeof en = {
   },
   auth: {
     welcomeBack: "वापसी पर स्वागत है",
-    signInToAccount: "अपने MeraBakil खाते में साइन इन करें",
+    signInToAccount: "अपने BoloVakil खाते में साइन इन करें",
     dontHaveAccount: "खाता नहीं है?",
     createOne: "बनाएं",
     alreadyHaveAccount: "पहले से खाता है?",
@@ -849,7 +849,7 @@ const hi: typeof en = {
     createAccount: "खाता बनाएं",
     creatingAccount: "खाता बन रहा है…",
     createYourAccount: "अपना खाता बनाएं",
-    joinMeraBakil: "MeraBakil से जुड़ें — अपनी भूमिका चुनें",
+    joinBoloVakil: "BoloVakil से जुड़ें — अपनी भूमिका चुनें",
     fullName: "पूरा नाम",
     iAm: "मैं हूं",
     citizen: "नागरिक",
@@ -1097,7 +1097,7 @@ const hi: typeof en = {
     matchedFor: "इसके लिए खोजा गया",
     changeMatch: "बदलें",
     matchNoteNeutral:
-      "ये इसलिए दिखाए गए हैं क्योंकि इनकी जानकारी आपके मामले से मेल खाती है। MeraBakil अधिवक्ताओं की रैंकिंग या सिफ़ारिश नहीं करता, और कोई अधिवक्ता यहाँ दिखने के लिए भुगतान नहीं करता।",
+      "ये इसलिए दिखाए गए हैं क्योंकि इनकी जानकारी आपके मामले से मेल खाती है। BoloVakil अधिवक्ताओं की रैंकिंग या सिफ़ारिश नहीं करता, और कोई अधिवक्ता यहाँ दिखने के लिए भुगतान नहीं करता।",
     matchScopeOther: "{place} में अभी कोई इस मामले को नहीं देखता — ये अधिवक्ता दूसरी जगह प्रैक्टिस करते हैं।",
     yourArea: "आपके क्षेत्र",
     matchScopeUnknown: "ये अधिवक्ता पूरे भारत से हैं। अपने पास के अधिवक्ता देखने के लिए अपना शहर बताएं।",
@@ -1270,14 +1270,14 @@ const hi: typeof en = {
       "मुफ़्त चैट रात 12 बजे (IST) रीसेट होती हैं। अभी चैट जारी रखने के लिए मुफ़्त साइन अप करें — आपका सवाल सहेजा गया है और तुरंत आगे बढ़ेगा।",
     botCheckTitle: "आगे बढ़ने से पहले एक छोटी जाँच",
     botCheckBody:
-      "आपके नेटवर्क से अभी बहुत लोग MeraBakil इस्तेमाल कर रहे हैं। चैट जारी रखने के लिए पुष्टि करें कि आप इंसान हैं — इससे कोई मुफ़्त चैट खर्च नहीं होती।",
+      "आपके नेटवर्क से अभी बहुत लोग BoloVakil इस्तेमाल कर रहे हैं। चैट जारी रखने के लिए पुष्टि करें कि आप इंसान हैं — इससे कोई मुफ़्त चैट खर्च नहीं होती।",
     guestNudge: "मुफ़्त प्रीव्यू — यह चैट सहेजने और सत्यापित अधिवक्ता से बात करने के लिए साइन अप करें।",
   },
   // TODO(hi-review): native-speaker review of the `consent` block.
   consent: {
     title: "हम कुकीज़ का उपयोग करते हैं",
     description:
-      "वैकल्पिक एनालिटिक्स और विज्ञापन कुकीज़ हमें MeraBakil को मापने और बेहतर बनाने में मदद करती हैं। इसमें गुमनाम सेशन रिकॉर्डिंग और हीटमैप शामिल हैं — आपकी चैट, दस्तावेज़ और केस विवरण इनमें हमेशा छिपे रहते हैं।",
+      "वैकल्पिक एनालिटिक्स और विज्ञापन कुकीज़ हमें BoloVakil को मापने और बेहतर बनाने में मदद करती हैं। इसमें गुमनाम सेशन रिकॉर्डिंग और हीटमैप शामिल हैं — आपकी चैट, दस्तावेज़ और केस विवरण इनमें हमेशा छिपे रहते हैं।",
     privacyPolicy: "गोपनीयता नीति",
     necessaryOnly: "केवल आवश्यक",
     acceptAll: "सभी स्वीकारें",

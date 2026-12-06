@@ -1,4 +1,4 @@
-"""Async email client (Google Workspace SMTP / STARTTLS)."""
+"""Async email client (SMTP with STARTTLS, e.g. GoDaddy Professional Email on port 587)."""
 from __future__ import annotations
 
 import logging

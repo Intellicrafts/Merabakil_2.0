@@ -9,7 +9,7 @@ import { useTranslation } from "@/lib/i18n";
 import { cn } from "@/lib/utils";
 
 const MODULE_TITLE_KEY: Record<string, string> = {
-  "/mera-vakil": "modules.saarthiTitle",
+  "/saarthi": "modules.saarthiTitle",
   "/research": "modules.researchTitle",
   "/lawyer-marketplace": "modules.marketplaceTitle",
   "/cases": "modules.casesTitle",
@@ -23,7 +23,7 @@ const MODULE_TITLE_KEY: Record<string, string> = {
 };
 
 const MODULE_DESC_KEY: Record<string, string> = {
-  "/mera-vakil": "modules.saarthiDesc",
+  "/saarthi": "modules.saarthiDesc",
   "/research": "modules.researchDesc",
   "/lawyer-marketplace": "modules.marketplaceDesc",
   "/cases": "modules.casesDesc",
@@ -37,7 +37,7 @@ const MODULE_DESC_KEY: Record<string, string> = {
 };
 
 const MODULE_TAG_KEY: Record<string, string> = {
-  "/mera-vakil": "modules.saarthiTag",
+  "/saarthi": "modules.saarthiTag",
   "/research": "modules.researchTag",
   "/lawyer-marketplace": "modules.marketplaceTag",
   "/cases": "modules.casesTag",
@@ -51,7 +51,7 @@ const MODULE_TAG_KEY: Record<string, string> = {
 };
 
 const MODULE_CTA_KEY: Record<string, string> = {
-  "/mera-vakil": "modules.saarthiCta",
+  "/saarthi": "modules.saarthiCta",
   "/research": "modules.researchCta",
   "/lawyer-marketplace": "modules.marketplaceCta",
   "/cases": "modules.casesCta",

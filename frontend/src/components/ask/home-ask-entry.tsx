@@ -33,7 +33,7 @@ export function HomeAskEntry({ className }: { className?: string }) {
           }
           // Keep the primary CTA deterministic even when the field is empty:
           // the question page is the place to continue a written question.
-          trackMarketingCta("hero", "ask_saarthi", "/mera-vakil");
+          trackMarketingCta("hero", "ask_saarthi", "/saarthi");
           submitQuestion(q, "typed");
         }}
       />

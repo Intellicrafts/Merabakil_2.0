@@ -68,7 +68,7 @@ import {
 } from "@/lib/prefill-store";
 import { examplesFor, type AskExample, type AskTopic } from "@/lib/ask-examples";
 
-const SAARTHI = "/mera-vakil";
+const SAARTHI = "/saarthi";
 
 // Small topic cue for each suggested question (icon only — keeps the row compact).
 const TOPIC_ICON: Record<AskTopic, ElementType> = {
@@ -403,7 +403,7 @@ function SaarthiLandingInner() {
       className={chatStarted ? "flex h-[100dvh] flex-col overflow-hidden bg-background" : "saarthi-ask-page flex min-h-[100dvh] flex-col bg-background"}
     >
       <header className="flex shrink-0 items-center justify-between px-4 py-3.5 sm:px-6">
-        <Link href="/" aria-label="MeraBakil home">
+        <Link href="/" aria-label="BoloVakil home">
           <BrandLogo variant="wordmark" size="md" />
         </Link>
         <div className="flex items-center gap-2">

@@ -58,7 +58,7 @@ Or manually:
 | 4 | Both users click **Call** → allow mic + camera |
 | 5 | Confirm remote video/audio in the call stage |
 | 6 | Test mute and camera-off (audio-only) |
-| 7 | Repeat on public tunnel URL and `https://merabakil.in` (HTTPS required for camera/mic outside localhost) |
+| 7 | Repeat on public tunnel URL and `https://bolovakil.com` (HTTPS required for camera/mic outside localhost) |
 
 ### Call notifications (ring / accept / decline)
 
@@ -82,7 +82,7 @@ Automated UI coverage: `frontend/e2e/consultation-call.spec.ts` (mocked marketpl
 |-------------|----------|---------|
 | Local | `/svc/marketplace` → `:8010` | Same cloud `wss://...` |
 | Public tunnel | Same proxy via HTTPS tunnel | Same cloud URL |
-| Production | Same on `merabakil.in` | Same cloud URL + server secrets |
+| Production | Same on `bolovakil.com` | Same cloud URL + server secrets |
 
 ## Troubleshooting
 

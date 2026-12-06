@@ -1,4 +1,4 @@
-const CACHE = "merabakil-pwa-v2";
+const CACHE = "bolovakil-pwa-v1";
 
 self.addEventListener("install", (event) => {
   event.waitUntil(self.skipWaiting());

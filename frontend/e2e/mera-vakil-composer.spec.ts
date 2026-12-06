@@ -143,14 +143,14 @@ test.describe("Mera Vakil composer", () => {
     const captured = { query: "" };
     await mockResearch(page, captured);
     await loginCitizen(page);
-    await page.goto("/mera-vakil");
+    await page.goto("/saarthi");
 
     await expect(page.getByRole("heading", { name: /^Saarthi$/i })).toBeVisible();
     await expect(page.getByLabel("Saarthi")).toBeVisible();
     await expect(page.getByText(/Namaste/i)).toHaveCount(0);
     await expect(page.getByText("→")).toHaveCount(0);
     await expect(page.getByText(/Ask a legal question\. Receive cited guidance\./i)).toHaveCount(0);
-    await expect(page.getByText("Mera Bakil")).toHaveCount(0);
+    await expect(page.getByText("BoloVakil")).toHaveCount(0);
     await expect(page.getByText("Legal Help. Made Simple.")).toHaveCount(0);
     await expect(page.getByText(/Premium — unlimited queries/i)).toHaveCount(0);
 
@@ -171,7 +171,7 @@ test.describe("Mera Vakil composer", () => {
     const captured = { query: "" };
     await mockResearch(page, captured);
     await loginCitizen(page);
-    await page.goto("/mera-vakil");
+    await page.goto("/saarthi");
 
     const input = page.getByLabel("Chat message input");
     await input.fill("Explain eviction notice timelines in Delhi");
@@ -214,12 +214,12 @@ test.describe("Mera Vakil composer", () => {
 
     // Select the matter once through the supported deep-link flow; subsequent normal
     // page loads must restore it from the persisted active-session ID.
-    await page.goto("/mera-vakil?c=reload-resume-matter");
+    await page.goto("/saarthi?c=reload-resume-matter");
     await expect(page.getByText(conversation.messages[0].content)).toBeVisible();
     await expect
       .poll(() => page.evaluate(() => localStorage.getItem("legalos.meravakil.active-id")))
       .toBe("reload-resume-matter");
-    await page.evaluate(() => window.history.replaceState({}, "", "/mera-vakil"));
+    await page.evaluate(() => window.history.replaceState({}, "", "/saarthi"));
     await page.reload();
 
     await expect(page.getByText(conversation.messages[0].content)).toBeVisible();
@@ -230,7 +230,7 @@ test.describe("Mera Vakil composer", () => {
     const captured = { query: "" };
     await mockResearch(page, captured);
     await loginCitizen(page);
-    await page.goto("/mera-vakil");
+    await page.goto("/saarthi");
 
     await page.getByRole("button", { name: "Record a voice note" }).click();
     await expect(page.getByText(/Listening/i)).toBeVisible();
@@ -274,7 +274,7 @@ test.describe("Mera Vakil composer", () => {
     });
 
     await loginCitizen(page);
-    await page.goto("/mera-vakil");
+    await page.goto("/saarthi");
 
     await page.getByRole("button", { name: "Start voice mode" }).click();
     await expect(page.getByRole("dialog", { name: "Voice mode" })).toBeVisible();
@@ -335,7 +335,7 @@ test.describe("Mera Vakil composer", () => {
     });
 
     await loginCitizen(page);
-    await page.goto("/mera-vakil");
+    await page.goto("/saarthi");
 
     await page.getByRole("button", { name: "Attach documents" }).click();
     await page.getByRole("button", { name: "Upload document" }).click();
@@ -376,7 +376,7 @@ test.describe("Mera Vakil composer", () => {
       await route.fulfill({ status: 204 });
     });
     await loginCitizen(page);
-    await page.goto("/mera-vakil?c=e2e-matter");
+    await page.goto("/saarthi?c=e2e-matter");
     await expect(page.getByRole("heading", { name: /^Saarthi$/i })).toBeVisible();
 
     const rail = page.getByLabel("Session tools and history");
@@ -471,7 +471,7 @@ test.describe("Mera Vakil composer", () => {
       { stamp: now },
     );
     await loginCitizen(page);
-    await page.goto("/mera-vakil");
+    await page.goto("/saarthi");
     await expect(page.getByText("Delhi Rent Control Act")).toBeVisible();
     const downloadPromise = page.waitForEvent("download");
     await page.getByRole("button", { name: "Export PDF" }).click();

@@ -33,7 +33,7 @@ export function DashboardAskBar({
     if (trimmed) setMeraVakilPrefill(trimmed);
     if (opts?.voice) setMeraVakilVoiceOpen();
     markNavigationStart();
-    router.push("/mera-vakil");
+    router.push("/saarthi");
   }
 
   function onSubmit(event: FormEvent) {

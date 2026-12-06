@@ -92,7 +92,7 @@ function collectSyncItems(user: AuthUser | null): PaletteItem[] {
       group: "counsel" as const,
       title: conv.title,
       subtitle: lastMessagePreview(conv),
-      href: `/mera-vakil?c=${conv.id}`,
+      href: `/saarthi?c=${conv.id}`,
       icon: MessageSquare,
       time: relativeTime(conv.updatedAt),
     }));

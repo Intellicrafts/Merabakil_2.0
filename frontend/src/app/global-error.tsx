@@ -3,7 +3,7 @@
 import { useEffect } from "react";
 
 const CHUNK_ERROR = /ChunkLoadError|Loading chunk|Failed to fetch dynamically imported module/i;
-const RETRY_KEY = "merabakil.chunk-reload-attempted";
+const RETRY_KEY = "bolovakil.chunk-reload-attempted";
 
 /**
  * A browser can retain an HTML shell from a previous deployment while its
@@ -34,7 +34,7 @@ export default function GlobalError({
     <html lang="en">
       <body className="flex min-h-screen items-center justify-center bg-stone-50 px-6 text-stone-950">
         <main className="max-w-md text-center">
-          <p className="text-sm font-medium text-amber-800">MeraBakil</p>
+          <p className="text-sm font-medium text-amber-800">BoloVakil</p>
           <h1 className="mt-3 text-2xl font-semibold tracking-tight">Let&apos;s refresh this page</h1>
           <p className="mt-3 text-sm leading-6 text-stone-600">
             {isChunkError

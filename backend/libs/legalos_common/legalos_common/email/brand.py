@@ -1,4 +1,4 @@
-"""MeraBakil email brand tokens — aligned with frontend design system."""
+"""BoloVakil email brand tokens — aligned with frontend design system."""
 from __future__ import annotations
 
 import base64
@@ -6,9 +6,9 @@ import os
 from functools import lru_cache
 from pathlib import Path
 
-BRAND_NAME = "MeraBakil"
-DEFAULT_FRONTEND_URL = "https://merabakil.in"
-SUPPORT_EMAIL = "admin@merabakil.in"
+BRAND_NAME = "BoloVakil"
+DEFAULT_FRONTEND_URL = "https://bolovakil.com"
+SUPPORT_EMAIL = "admin@bolovakil.com"
 
 _ASSETS_DIR = Path(__file__).resolve().parent / "assets"
 

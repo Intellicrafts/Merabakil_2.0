@@ -29,7 +29,7 @@ PRACTICE_AREAS = (
 
 _NEUTRAL = (
     "Present them neutrally in this order, with these reasons only. Never call anyone best, top, "
-    "most experienced or recommended, and never compare them. Say MeraBakil shows advocates whose "
+    "most experienced or recommended, and never compare them. Say BoloVakil shows advocates whose "
     "details match the case and does not rank or endorse anyone. The user sees them as cards with "
     "Profile and Book. To book, use propose_booking — it only shows a booking card; nothing is "
     "booked until the user taps Confirm."
@@ -61,22 +61,22 @@ def format_matches(result: dict) -> str:
     area = case.get("practice_area") or "this kind of matter"
     if not advocates:
         return (
-            f"No verified advocate on MeraBakil handles {area} in {_place(case)} yet. Tell the user this "
+            f"No verified advocate on BoloVakil handles {area} in {_place(case)} yet. Tell the user this "
             "plainly and suggest free legal aid (NALSA helpline 15100 or the District Legal Services "
             "Authority) or the State Bar Council. Do not name any advocate."
         )
     header = {
-        "city": f"Advocates on MeraBakil who handle {area} in {_place(case)}:",
-        "state": f"Advocates on MeraBakil who handle {area} in {case.get('state') or _place(case)}:",
+        "city": f"Advocates on BoloVakil who handle {area} in {_place(case)}:",
+        "state": f"Advocates on BoloVakil who handle {area} in {case.get('state') or _place(case)}:",
         "other": (
-            f"Nobody in {case.get('state') or 'the user’s state'} handles {area} on MeraBakil yet. These "
+            f"Nobody in {case.get('state') or 'the user’s state'} handles {area} on BoloVakil yet. These "
             "advocates are elsewhere — say clearly that they are not in the user's area:"
         ),
         "unknown": (
             "The user's location isn't known, so these advocates are from anywhere in India — say so and "
             "offer to narrow it down if they share their city:"
         ),
-    }.get(scope, "Advocates on MeraBakil for this matter:")
+    }.get(scope, "Advocates on BoloVakil for this matter:")
     lines = [header, *(advocate_line(i, a) for i, a in enumerate(advocates, 1)), _NEUTRAL]
     return "\n".join(lines)
 
@@ -97,7 +97,7 @@ def build_lawyer_tool(marketplace_base_url: str):
         state: Annotated[dict, InjectedState] = None,
         tool_call_id: Annotated[str, InjectedToolCallId] = None,
     ) -> Command:
-        """Find verified advocates on MeraBakil who handle this kind of case where the user is.
+        """Find verified advocates on BoloVakil who handle this kind of case where the user is.
 
         Call ONLY when the matter needs an advocate (arrest or bail, a legal notice, a court case, a
         dispute likely to go to court) or the user asks for one. If you don't yet know the state and

@@ -4,10 +4,10 @@ import { brandAssets, brandThemeColors } from "@/lib/brand-assets";
 
 export default function manifest(): MetadataRoute.Manifest {
   return {
-    name: "Mera Bakil",
-    short_name: "MeraBakil",
+    name: "BoloVakil",
+    short_name: "BoloVakil",
     description: "Your Legal Journey, Simplified",
-    start_url: "/mera-vakil",
+    start_url: "/saarthi",
     scope: "/",
     display: "standalone",
     orientation: "portrait",

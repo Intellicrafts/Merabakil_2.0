@@ -193,7 +193,7 @@ function ContinueCard({ lastCounsel }: { lastCounsel: ChatConversation | null })
   if (!lastCounsel) {
     return (
       <Link
-        href="/mera-vakil"
+        href="/saarthi"
         className={cn(
           "dash-card-in mp-surface-card flex items-center gap-3 rounded-[1.25rem] p-4",
           "active:scale-[0.99]",
@@ -214,7 +214,7 @@ function ContinueCard({ lastCounsel }: { lastCounsel: ChatConversation | null })
 
   return (
     <Link
-      href={`/mera-vakil?c=${lastCounsel.id}`}
+      href={`/saarthi?c=${lastCounsel.id}`}
       className={cn(
         "dash-card-in mp-surface-card flex items-center gap-3 rounded-[1.25rem] p-4",
         "active:scale-[0.99]",
@@ -294,7 +294,7 @@ function RecentActivityCard({ snapshot }: { snapshot: DashboardSnapshot }) {
     >
       <div className="flex items-center justify-between px-4 pb-1 pt-4">
         <h2 className="text-[14px] font-semibold tracking-tight">{t("dashboard.recentActivity")}</h2>
-        <Link href="/mera-vakil" className="text-[12px] font-medium text-muted-foreground">
+        <Link href="/saarthi" className="text-[12px] font-medium text-muted-foreground">
           {t("common.viewAll")}
         </Link>
       </div>

@@ -16,11 +16,11 @@ def test_localhost_frontend_uses_production_asset_host() -> None:
 
 
 def test_mark_and_icon_use_embedded_assets() -> None:
-    mark = mark_url("https://merabakil.in")
-    icon = icon_url("https://merabakil.in", "lock")
+    mark = mark_url("https://bolovakil.com")
+    icon = icon_url("https://bolovakil.com", "lock")
     assert mark.startswith("data:image/png;base64,")
     assert icon.startswith("data:image/png;base64,")
 
 
 def test_support_email_is_admin() -> None:
-    assert SUPPORT_EMAIL == "admin@merabakil.in"
+    assert SUPPORT_EMAIL == "admin@bolovakil.com"

@@ -14,11 +14,11 @@ from legalos_common.email.client import AsyncEmailClient
 def smtp_settings() -> SmtpSettings:
     return SmtpSettings(
         smtp_enabled=True,
-        smtp_username="notifications@merabakil.in",
+        smtp_username="notifications@bolovakil.com",
         smtp_password="app-password",
-        smtp_from_email="notifications@merabakil.in",
-        smtp_from_name="MeraBakil",
-        smtp_reply_to="admin@merabakil.in",
+        smtp_from_email="notifications@bolovakil.com",
+        smtp_from_name="BoloVakil",
+        smtp_reply_to="admin@bolovakil.com",
     )
 
 
@@ -26,7 +26,7 @@ def test_validate_config_warns_on_from_mismatch() -> None:
     settings = SmtpSettings(
         smtp_enabled=True,
         smtp_username="user@gmail.com",
-        smtp_from_email="noreply@merabakil.in",
+        smtp_from_email="noreply@bolovakil.com",
     )
     client = AsyncEmailClient(settings)
     warnings = client.validate_config()
@@ -35,8 +35,8 @@ def test_validate_config_warns_on_from_mismatch() -> None:
 
 def test_is_from_aligned() -> None:
     settings = SmtpSettings(
-        smtp_username="notifications@merabakil.in",
-        smtp_from_email="notifications@merabakil.in",
+        smtp_username="notifications@bolovakil.com",
+        smtp_from_email="notifications@bolovakil.com",
     )
     assert settings.is_from_aligned() is True
 
@@ -67,14 +67,14 @@ async def test_send_adds_deliverability_headers(smtp_settings: SmtpSettings) -> 
         ok = await client.send(
             to_email="user@example.com",
             to_name="User",
-            subject="MeraBakil · Test",
+            subject="BoloVakil · Test",
             html="<p>Hello</p>",
             text="Hello",
         )
 
     assert ok is True
     msg = captured["msg"]
-    assert msg["Reply-To"] == "admin@merabakil.in"
+    assert msg["Reply-To"] == "admin@bolovakil.com"
     assert msg["Message-ID"]
     assert msg["MIME-Version"] == "1.0"
     assert msg["Auto-Submitted"] == "auto-generated"

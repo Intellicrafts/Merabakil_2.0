@@ -124,7 +124,7 @@ export function formatCounselReportPlaintext(payload: CounselReportPayload): str
     .join("\n");
 
   return [
-    "MeraBakil · Saarthi counsel report",
+    "BoloVakil · Saarthi counsel report",
     "",
     "Your question",
     question,
@@ -144,7 +144,7 @@ export function formatCounselReportPlaintext(payload: CounselReportPayload): str
 }
 
 export function formatConversationReportPlaintext(payload: ConversationReportPayload): string {
-  const lines: string[] = ["MeraBakil · Saarthi counsel report", ""];
+  const lines: string[] = ["BoloVakil · Saarthi counsel report", ""];
   if (payload.title?.trim()) lines.push(payload.title.trim(), "");
 
   payload.turns.forEach((turn, i) => {

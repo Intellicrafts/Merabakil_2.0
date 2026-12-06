@@ -154,7 +154,7 @@ function renderReport(pdf: CounselPdfDoc, input: ReportInput, generatedAt: Date)
 
   const drawRunningHeader = () => {
     style(MUTED, ["helvetica", "normal"], 7.5);
-    pdf.text(`MeraBakil · ${input.title}`, MARGIN, MARGIN - 6);
+    pdf.text(`BoloVakil · ${input.title}`, MARGIN, MARGIN - 6);
     pdf.text(input.reference, pageW - MARGIN, MARGIN - 6, { align: "right" });
     pdf.setDrawColor(HAIR.r, HAIR.g, HAIR.b);
     pdf.setLineWidth(0.2);
@@ -248,7 +248,7 @@ function renderReport(pdf: CounselPdfDoc, input: ReportInput, generatedAt: Date)
     const markW = drawLogo(MARGIN, top - 1, markH);
 
     style(INK, ["helvetica", "bold"], 11);
-    pdf.text("MeraBakil", MARGIN + markW + 4, top + 4);
+    pdf.text("BoloVakil", MARGIN + markW + 4, top + 4);
     style(MUTED, ["helvetica", "normal"], 7);
     pdf.text("Legal Help. Made Simple.", MARGIN + markW + 4, top + 8.5);
 
@@ -399,8 +399,8 @@ function renderReport(pdf: CounselPdfDoc, input: ReportInput, generatedAt: Date)
       pdf.setLineWidth(0.2);
       pdf.line(MARGIN, pageH - 13, pageW - MARGIN, pageH - 13);
       style(MUTED, ["helvetica", "normal"], 8);
-      pdf.text("Confidential · merabakil.in", MARGIN, pageH - 8);
-      pdf.text("MeraBakil · Saarthi", pageW / 2, pageH - 8, { align: "center" });
+      pdf.text("Confidential · bolovakil.com", MARGIN, pageH - 8);
+      pdf.text("BoloVakil · Saarthi", pageW / 2, pageH - 8, { align: "center" });
       pdf.text(`${i} / ${pages}`, pageW - MARGIN, pageH - 8, { align: "right" });
     }
   };

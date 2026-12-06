@@ -144,7 +144,7 @@ export function DashboardHero({
 
           {lastCounsel ? (
             <Link
-              href={`/mera-vakil?c=${lastCounsel.id}`}
+              href={`/saarthi?c=${lastCounsel.id}`}
               className="dash-hero-stagger-4 hidden h-8 w-fit items-center gap-1.5 rounded-full border border-black/[0.08] bg-black/[0.04] px-3 text-[12px] font-medium text-muted-foreground transition-colors hover:bg-black/[0.07] hover:text-foreground dark:border-white/[0.12] dark:bg-white/[0.06] dark:text-white/60 dark:hover:bg-white/[0.10] dark:hover:text-white/90 sm:inline-flex"
             >
               <MessageSquare className="h-3 w-3" />

@@ -496,9 +496,9 @@ async function buildOgImage(markLightBuffer, markDarkBuffer) {
     .toBuffer();
 
   const titleSvg = Buffer.from(`<svg width="${width}" height="${height}" xmlns="http://www.w3.org/2000/svg">
-    <text x="420" y="300" font-family="system-ui, sans-serif" font-size="56" font-weight="700" fill="${THEME.lightFg}">MeraBakil</text>
+    <text x="420" y="300" font-family="system-ui, sans-serif" font-size="56" font-weight="700" fill="${THEME.lightFg}">BoloVakil</text>
     <text x="420" y="360" font-family="system-ui, sans-serif" font-size="28" fill="#6b6158">Legal Help. Made Simple.</text>
-    <text x="${width / 2 + 420}" y="300" font-family="system-ui, sans-serif" font-size="56" font-weight="700" fill="${THEME.darkFg}">MeraBakil</text>
+    <text x="${width / 2 + 420}" y="300" font-family="system-ui, sans-serif" font-size="56" font-weight="700" fill="${THEME.darkFg}">BoloVakil</text>
     <text x="${width / 2 + 420}" y="360" font-family="system-ui, sans-serif" font-size="28" fill="#9a9086">Legal Help. Made Simple.</text>
   </svg>`);
 

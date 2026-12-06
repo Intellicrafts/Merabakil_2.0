@@ -1,4 +1,4 @@
-# MeraBakil — Deployment Guide (GCP)
+# BoloVakil — Deployment Guide (GCP)
 
 Stack: GCE VM · Docker Compose · PostgreSQL · Redis · Nginx (HTTPS)
 
@@ -25,7 +25,7 @@ Before starting, have these ready:
 ```bash
 gcloud config set project YOUR_PROJECT_ID
 
-gcloud compute instances create merabakil-vm \
+gcloud compute instances create bolovakil-vm \
   --zone=asia-south1-a \
   --machine-type=e2-standard-2 \
   --image-family=ubuntu-2204-lts \
@@ -38,15 +38,15 @@ gcloud compute instances create merabakil-vm \
 ### 1.2 Reserve a static IP and attach it
 
 ```bash
-gcloud compute addresses create merabakil-ip --region=asia-south1
+gcloud compute addresses create bolovakil-ip --region=asia-south1
 
-STATIC_IP=$(gcloud compute addresses describe merabakil-ip \
+STATIC_IP=$(gcloud compute addresses describe bolovakil-ip \
   --region=asia-south1 --format='value(address)')
 
-gcloud compute instances delete-access-config merabakil-vm \
+gcloud compute instances delete-access-config bolovakil-vm \
   --zone=asia-south1-a --access-config-name="External NAT"
 
-gcloud compute instances add-access-config merabakil-vm \
+gcloud compute instances add-access-config bolovakil-vm \
   --zone=asia-south1-a --address="$STATIC_IP"
 
 echo "Static IP: $STATIC_IP"
@@ -65,30 +65,30 @@ gcloud compute firewall-rules create allow-http-https \
 
 ```bash
 # Generate a key pair (skip if you already have one)
-ssh-keygen -t ed25519 -f ~/.ssh/merabakil_gce -C "merabakil-deploy"
+ssh-keygen -t ed25519 -f ~/.ssh/bolovakil_gce -C "bolovakil-deploy"
 
 # Add the public key to the VM
-gcloud compute instances add-metadata merabakil-vm \
+gcloud compute instances add-metadata bolovakil-vm \
   --zone=asia-south1-a \
-  --metadata="ssh-keys=ubuntu:$(cat ~/.ssh/merabakil_gce.pub)"
+  --metadata="ssh-keys=ubuntu:$(cat ~/.ssh/bolovakil_gce.pub)"
 ```
 
 ### 1.5 Create GCS bucket + HMAC keys
 
 ```bash
 # Create bucket in Mumbai
-gsutil mb -l asia-south1 gs://merabakil-documents
+gsutil mb -l asia-south1 gs://bolovakil-documents
 
 # Create service account
-gcloud iam service-accounts create merabakil-app --display-name="MeraBakil App"
+gcloud iam service-accounts create bolovakil-app --display-name="BoloVakil App"
 
 # Grant storage access
 gsutil iam ch \
-  serviceAccount:merabakil-app@YOUR_PROJECT_ID.iam.gserviceaccount.com:objectAdmin \
-  gs://merabakil-documents
+  serviceAccount:bolovakil-app@YOUR_PROJECT_ID.iam.gserviceaccount.com:objectAdmin \
+  gs://bolovakil-documents
 
 # Create HMAC keys — save the output (Access Key + Secret)
-gsutil hmac create merabakil-app@YOUR_PROJECT_ID.iam.gserviceaccount.com
+gsutil hmac create bolovakil-app@YOUR_PROJECT_ID.iam.gserviceaccount.com
 ```
 
 ---
@@ -98,7 +98,7 @@ gsutil hmac create merabakil-app@YOUR_PROJECT_ID.iam.gserviceaccount.com
 ### 2.1 SSH into the VM
 
 ```bash
-ssh -i ~/.ssh/merabakil_gce ubuntu@STATIC_IP
+ssh -i ~/.ssh/bolovakil_gce ubuntu@STATIC_IP
 ```
 
 ### 2.2 Bootstrap the VM (installs Docker, git, Certbot)
@@ -111,7 +111,7 @@ curl -fsSL https://raw.githubusercontent.com/Intellicrafts/Merabakil_2.0/main/sc
 
 ```bash
 exit
-ssh -i ~/.ssh/merabakil_gce ubuntu@STATIC_IP
+ssh -i ~/.ssh/bolovakil_gce ubuntu@STATIC_IP
 ```
 
 ### 2.3 Clone the repo
@@ -210,27 +210,32 @@ It pulls the latest code and restarts changed containers automatically.
 
 ## Part 4 — Connect your domain + proper SSL (optional)
 
-Once you're ready to use `merabakil.in`:
+Once you're ready to use `bolovakil.com`:
 
 ### 4.1 Set up Cloud DNS
 
 ```bash
 # Run locally
-gcloud dns managed-zones create merabakil-zone \
-  --dns-name=merabakil.in. \
-  --description="MeraBakil production"
+gcloud dns managed-zones create bolovakil-zone \
+  --dns-name=bolovakil.com. \
+  --description="BoloVakil production"
 
 # Get the 4 nameserver records
-gcloud dns managed-zones describe merabakil-zone --format='value(nameServers)'
+gcloud dns managed-zones describe bolovakil-zone --format='value(nameServers)'
 
 # Add A records
-gcloud dns record-sets create merabakil.in. \
-  --zone=merabakil-zone --type=A --ttl=300 --rrdatas="$STATIC_IP"
-gcloud dns record-sets create www.merabakil.in. \
-  --zone=merabakil-zone --type=A --ttl=300 --rrdatas="$STATIC_IP"
+gcloud dns record-sets create bolovakil.com. \
+  --zone=bolovakil-zone --type=A --ttl=300 --rrdatas="$STATIC_IP"
+gcloud dns record-sets create www.bolovakil.com. \
+  --zone=bolovakil-zone --type=A --ttl=300 --rrdatas="$STATIC_IP"
 ```
 
 Go to your domain registrar and update the nameservers to the 4 values from the command above (ns-cloud-e1 through e4.googledomains.com).
+
+**Former domain (merabakil.in):** point its `@` and `www` A records at the same
+`$STATIC_IP` (at its registrar, or in a second Cloud DNS zone). nginx redirects
+every merabakil.in URL permanently to the same path on bolovakil.com. Keep the
+old domain registered and redirecting for at least a year.
 
 Wait for DNS to propagate (5 min – 48 hours).
 
@@ -242,8 +247,9 @@ On the VM:
 # Stop nginx so Certbot can bind port 80
 docker compose -f /opt/merabakil/repo/infrastructure/docker-compose.prod.yml stop nginx
 
-# Get certificate
-sudo certbot certonly --standalone -d merabakil.in -d www.merabakil.in
+# One certificate for the new domain and the former one (nginx redirects merabakil.in)
+sudo certbot certonly --standalone --cert-name bolovakil.com \
+  -d bolovakil.com -d www.bolovakil.com -d merabakil.in -d www.merabakil.in
 
 # Restart stack with the production nginx config (uses Let's Encrypt cert)
 docker compose \

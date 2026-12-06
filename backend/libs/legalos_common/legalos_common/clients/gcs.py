@@ -1,7 +1,7 @@
 """Google Cloud Storage object store (native SDK, run in a thread pool).
 
 Auth is via Application Default Credentials — on the GCE VM this is the attached
-``merabakil-storage`` service account, so no key files are needed. Objects are
+``bolovakil-storage`` service account, so no key files are needed. Objects are
 private; browser-facing images are handed out as short-lived V4 signed URLs.
 
 Use ``build_storage(settings)`` / ``build_avatar_storage(settings)`` — they fall

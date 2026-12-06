@@ -1,10 +1,10 @@
-# GA4 Admin Setup — MeraBakil
+# GA4 Admin Setup — BoloVakil
 
 ## 1. Create property
 
 1. Go to [Google Analytics](https://analytics.google.com/) → Admin.
-2. Create account **MeraBakil** (if needed).
-3. Create GA4 property for **merabakil.in**.
+2. Create account **BoloVakil** (if needed).
+3. Create GA4 property for **bolovakil.com**.
 4. Copy Measurement ID (`G-XXXXXXXXXX`).
 
 ## 2. Environment variables
@@ -12,7 +12,7 @@
 In production `.env` (repo root, used by Docker Compose):
 
 ```bash
-NEXT_PUBLIC_SITE_URL=https://merabakil.in
+NEXT_PUBLIC_SITE_URL=https://bolovakil.com
 NEXT_PUBLIC_GA_MEASUREMENT_ID=G-XXXXXXXXXX
 NEXT_PUBLIC_GA_ENABLED=true
 ```

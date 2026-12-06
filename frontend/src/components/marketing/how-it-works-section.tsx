@@ -34,7 +34,7 @@ const TABS = [
     heading: "Meet Saarthi, your AI legal guide",
     body: "Describe your matter by text or voice. Saarthi asks the right follow-ups, explains your rights, and answers with citations from Indian law — no legal jargon needed.",
     ctaLabel: "Ask Saarthi",
-    ctaHref: "/mera-vakil",
+    ctaHref: "/saarthi",
     ctaEvent: "how_it_works_saarthi",
     handoff: "Your conversation is saved to a case — ready for Smart Matching next.",
   },
@@ -121,7 +121,7 @@ export function HowItWorksSection() {
             From your first question to the right advocate
           </h2>
           <p className="mx-auto mt-3 max-w-xl text-[13px] text-muted-foreground sm:text-base">
-            MeraBakil guides the whole matter — ask, get matched, and consult with confidence.
+            BoloVakil guides the whole matter — ask, get matched, and consult with confidence.
           </p>
         </div>
 
@@ -130,7 +130,7 @@ export function HowItWorksSection() {
           <div
             className="flex min-w-max items-center justify-center px-4 md:px-0"
             role="tablist"
-            aria-label="How MeraBakil works"
+            aria-label="How BoloVakil works"
           >
             {TABS.map((t, i) => {
               const Icon = t.icon;

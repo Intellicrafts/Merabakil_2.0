@@ -1,4 +1,4 @@
-# Analytics Privacy Rules — MeraBakil (GA4 + Microsoft Clarity)
+# Analytics Privacy Rules — BoloVakil (GA4 + Microsoft Clarity)
 
 ## Principles
 

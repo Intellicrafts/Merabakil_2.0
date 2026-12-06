@@ -290,7 +290,7 @@ export default function MeraVakilPage() {
         // the one-shot effect below (after hydration) so sendMessage has state.
         if (consumeMeraVakilAutoSend()) autoSendQuestionRef.current = prefill;
       } else {
-        // Logged-in entry from a legal-guide CTA (/mera-vakil?topic=…) — prefill
+        // Logged-in entry from a legal-guide CTA (/saarthi?topic=…) — prefill
         // a relevant starter (not auto-sent; the user reviews/edits first).
         const topic = new URLSearchParams(window.location.search).get("topic");
         const topicText =

@@ -5,7 +5,7 @@ import { getFAQPageSchema } from "@/lib/schema-markup";
 
 export const metadata = pageMetadata({
   title: "FAQ",
-  description: "Frequently asked questions about MeraBakil, Saarthi AI, accounts, privacy, and the advocate marketplace.",
+  description: "Frequently asked questions about BoloVakil, Saarthi AI, accounts, privacy, and the advocate marketplace.",
   path: "/faq",
 });
 

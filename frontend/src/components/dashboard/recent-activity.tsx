@@ -161,7 +161,7 @@ export function buildRecentEntries({
     title: conv.title,
     subtitle: lastMessagePreview(conv),
     updatedAt: conv.updatedAt,
-    href: `/mera-vakil?c=${conv.id}`,
+    href: `/saarthi?c=${conv.id}`,
   }));
 
   const matters: RecentEntry[] = upcoming.map((item) => ({

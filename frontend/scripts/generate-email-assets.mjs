@@ -130,7 +130,7 @@ async function main() {
         },
         {
           input: Buffer.from(`<svg xmlns="http://www.w3.org/2000/svg" width="280" height="72">
-            <text x="0" y="34" font-family="'Segoe UI', system-ui, sans-serif" font-size="28" font-weight="700" fill="#1C1410">MeraBakil</text>
+            <text x="0" y="34" font-family="'Segoe UI', system-ui, sans-serif" font-size="28" font-weight="700" fill="#1C1410">BoloVakil</text>
             <text x="0" y="58" font-family="'Segoe UI', system-ui, sans-serif" font-size="14" font-weight="500" fill="#6B5E54">Legal Help. Made Simple.</text>
           </svg>`),
           left: 68,

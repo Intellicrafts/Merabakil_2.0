@@ -28,7 +28,7 @@ export function AuthLayout({ title, subtitle, children, footer }: AuthLayoutProp
       {/* Brand panel */}
       <div className="relative hidden overflow-hidden bg-[#0f172a] px-10 py-12 text-white lg:flex lg:w-[44%] lg:flex-col lg:justify-between">
         <div className="relative">
-          <Link href="/" className="inline-flex items-center" aria-label="Mera Bakil home">
+          <Link href="/" className="inline-flex items-center" aria-label="BoloVakil home">
             <BrandLogo variant="wordmark" size="lg" force="dark" />
           </Link>
         </div>
@@ -36,7 +36,7 @@ export function AuthLayout({ title, subtitle, children, footer }: AuthLayoutProp
         <div className="relative space-y-6">
           <div className="inline-flex items-center gap-2 rounded-full bg-white/10 px-3 py-1 text-xs font-medium dark:bg-black/10">
             <Sparkles className="h-3.5 w-3.5" />
-            MeraBakil · India&apos;s Legal AI Platform
+            BoloVakil · India&apos;s Legal AI Platform
           </div>
           <h1 className="max-w-md text-3xl font-semibold leading-tight tracking-tight xl:text-4xl">
             Legal guidance for every Indian — citizens, advocates, and firms.
@@ -52,16 +52,16 @@ export function AuthLayout({ title, subtitle, children, footer }: AuthLayoutProp
         </div>
 
         <p className="relative text-xs text-white/50 dark:text-slate-600">
-          © MeraBakil · Informational only, not legal advice
+          © BoloVakil · Informational only, not legal advice
         </p>
       </div>
 
       {/* Form panel */}
       <div className="relative flex flex-1 flex-col">
         <div className="flex items-center justify-between px-6 py-4 lg:absolute lg:right-0 lg:top-0 lg:z-10 lg:px-8">
-          <Link href="/" className="brand-lockup-tight inline-flex items-center lg:hidden" aria-label="Mera Bakil home">
+          <Link href="/" className="brand-lockup-tight inline-flex items-center lg:hidden" aria-label="BoloVakil home">
             <BrandLogo variant="mark" className="h-9 w-9" />
-            <span className="font-semibold">MeraBakil</span>
+            <span className="font-semibold">BoloVakil</span>
           </Link>
           <div className="ml-auto flex items-center gap-2">
             <LanguageSwitcher />

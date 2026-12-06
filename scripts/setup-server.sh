@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # ---------------------------------------------------------------------------
-# MeraBakil — VM bootstrap (Ubuntu 22.04 — GCE or any cloud)
+# BoloVakil — VM bootstrap (Ubuntu 22.04 — GCE or any cloud)
 # Run once on a fresh instance as root (or with sudo).
 #
 #   curl -fsSL https://raw.githubusercontent.com/Intellicrafts/Merabakil_2.0/main/scripts/setup-server.sh | sudo bash

@@ -169,7 +169,7 @@ async function mockServices(page: Page, specialist: Record<string, unknown>) {
 }
 
 async function ask(page: Page, question: string) {
-  await page.goto("/mera-vakil");
+  await page.goto("/saarthi");
   const input = page.getByRole("textbox").first();
   await input.fill(question);
   await input.press("Enter");
@@ -312,7 +312,7 @@ test.describe("Voice mode", () => {
       ws.send(JSON.stringify({ type: "ready" }));
     });
 
-    await page.goto("/mera-vakil");
+    await page.goto("/saarthi");
     await page.getByRole("button", { name: "Start voice mode" }).first().click();
     const voice = page.getByRole("dialog", { name: "Voice mode" });
     await expect(voice).toBeVisible();
@@ -391,7 +391,7 @@ test.describe("Voice mode booking", () => {
       ws.send(JSON.stringify({ type: "ready" }));
     });
 
-    await page.goto("/mera-vakil");
+    await page.goto("/saarthi");
     await page.getByRole("button", { name: "Start voice mode" }).first().click();
     const voice = page.getByRole("dialog", { name: "Voice mode" });
     await voice.getByRole("button", { name: "Confirm & book" }).click();

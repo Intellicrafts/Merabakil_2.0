@@ -114,7 +114,7 @@ function RegisterForm() {
   return (
     <AuthLayout
       title={t("auth.createYourAccount")}
-      subtitle={step === 1 ? t("auth.verifyEmailDesc") : t("auth.joinMeraBakil")}
+      subtitle={step === 1 ? t("auth.verifyEmailDesc") : t("auth.joinBoloVakil")}
       footer={
         <>
           {t("auth.alreadyHaveAccount")}{" "}

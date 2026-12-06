@@ -365,7 +365,7 @@ export default function WalletPage() {
                 </p>
               )}
               <div className="mt-1.5 flex items-baseline gap-1.5">
-                <p className="text-[12px] text-muted-foreground">MeraBakil Points</p>
+                <p className="text-[12px] text-muted-foreground">BoloVakil Points</p>
                 {!walletLoading && approxQueries > 0 && (
                   <>
                     <span className="text-muted-foreground/40">·</span>

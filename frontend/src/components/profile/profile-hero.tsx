@@ -23,7 +23,7 @@ export function ProfileHero({ isAdvocate }: { isAdvocate: boolean }) {
       {!isAdvocate && (
         <div className="mp-info-banner hidden sm:flex">
           <ShieldCheck className="h-3.5 w-3.5 shrink-0 text-emerald-600 dark:text-emerald-400" />
-          Your information is private and used only within MeraBakil.
+          Your information is private and used only within BoloVakil.
         </div>
       )}
     </header>

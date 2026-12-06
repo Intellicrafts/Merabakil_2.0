@@ -6,7 +6,7 @@ const PUBLIC_PREFIXES = ["/login", "/register", "/forgot-password", "/reset-pass
 
 /** Module list routes — top-level destinations after dashboard. */
 const MODULE_ROOTS = [
-  "/mera-vakil",
+  "/saarthi",
   "/research",
   "/lawyer-marketplace",
   "/cases",
@@ -20,7 +20,7 @@ export function resolveRouteLabel(pathname: string): string {
   if (pathname === "/dashboard" || pathname === "/") return "Home";
   if (pathname === "/research") return "Research";
   if (pathname === "/lawyer-marketplace") return "Marketplace";
-  if (pathname === "/mera-vakil") return "Saarthi";
+  if (pathname === "/saarthi") return "Saarthi";
   if (pathname.startsWith("/cases")) return "Cases";
   if (pathname.startsWith("/documents")) return "Documents";
   if (pathname.startsWith("/admin/knowledge")) return "Knowledge Hub";

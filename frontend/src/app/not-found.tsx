@@ -8,7 +8,7 @@ import { pageMetadata } from "@/lib/site-metadata";
 
 export const metadata = pageMetadata({
   title: "Page not found",
-  description: "The page you are looking for does not exist on MeraBakil.",
+  description: "The page you are looking for does not exist on BoloVakil.",
   path: "/404",
   noIndex: true,
 });
@@ -18,9 +18,9 @@ export default function NotFoundPage() {
     <div className="flex min-h-screen flex-col bg-background">
       <ErrorPageTracker />
       <header className="app-topbar border-b border-black/[0.06] px-4 py-4 dark:border-white/10 md:px-6">
-        <Link href="/" className="inline-flex items-center gap-2" aria-label="Mera Bakil home">
+        <Link href="/" className="inline-flex items-center gap-2" aria-label="BoloVakil home">
           <BrandLogo variant="mark" className="h-8 w-8" />
-          <span className="font-semibold tracking-tight">MeraBakil</span>
+          <span className="font-semibold tracking-tight">BoloVakil</span>
         </Link>
       </header>
 
@@ -39,7 +39,7 @@ export default function NotFoundPage() {
             </Link>
           </Button>
           <Button asChild variant="outline" className="rounded-full">
-            <Link href="/mera-vakil">
+            <Link href="/saarthi">
               <MessageSquare className="mr-2 h-4 w-4" />
               Ask Saarthi
             </Link>

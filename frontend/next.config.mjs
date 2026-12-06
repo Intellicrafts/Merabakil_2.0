@@ -29,10 +29,13 @@ const nextConfig = {
       },
     ];
   },
-  /** /ask was merged into the Saarthi page; keep the old URL working (the query
-   *  string, incl. gclid, is forwarded automatically). */
+  /** Saarthi's page moved from /mera-vakil (and /ask before that); keep the old
+   *  URLs working (the query string, incl. gclid and ?c=, is forwarded automatically). */
   async redirects() {
-    return [{ source: "/ask", destination: "/mera-vakil", permanent: true }];
+    return [
+      { source: "/ask", destination: "/saarthi", permanent: true },
+      { source: "/mera-vakil", destination: "/saarthi", permanent: true },
+    ];
   },
   /** Route browser API calls through Next.js so one public URL works on any device. */
   async rewrites() {

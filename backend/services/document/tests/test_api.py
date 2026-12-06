@@ -56,7 +56,7 @@ async def client(monkeypatch):
     fake_repo.get_for_owner = AsyncMock(return_value=fake_doc)
 
     container_mock = MagicMock()
-    container_mock.storage.put_object = AsyncMock(return_value="gs://merabakil-documents/test/doc.pdf")
+    container_mock.storage.put_object = AsyncMock(return_value="gs://bolovakil-documents/test/doc.pdf")
     container_mock.storage.get_object = AsyncMock(return_value=b"hello extracted")
     monkeypatch.setattr("app.api.routes.get_container", lambda: container_mock)
 

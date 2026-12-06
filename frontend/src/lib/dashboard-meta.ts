@@ -18,7 +18,7 @@ export interface DashboardModuleMeta {
 }
 
 export const MODULE_META: Record<string, DashboardModuleMeta> = {
-  "/mera-vakil": {
+  "/saarthi": {
     tag: "Saarthi AI",
     features: ["Cited answers", "Voice support", "Multi-language"],
     tint: "mera-vakil",

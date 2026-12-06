@@ -153,7 +153,7 @@ export function MeraVakilLiveDemo({
     : {
         variant: "premium" as const,
         title: "Saarthi",
-        subtitle: "Mera Bakil · cited legal counsel",
+        subtitle: "BoloVakil · cited legal counsel",
         badge: "Live preview",
         footer:
           "Informational only — not a substitute for advice from a licensed advocate. Always verify the latest text of the Act.",

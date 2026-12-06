@@ -1,11 +1,11 @@
 # Privacy Policy
 
-**Last updated:** September 24, 2026  
-**Version:** 1.1
+**Last updated:** December 5, 2026  
+**Version:** 1.2
 
-MeraBakil ("we", "us", "our") operates the MeraBakil platform at [merabakil.in](https://merabakil.in). This Privacy Policy explains how we collect, use, store, and protect your personal data in accordance with the Digital Personal Data Protection Act, 2023 (DPDP Act) and applicable Indian laws.
+BoloVakil Pvt. Ltd. ("BoloVakil", "we", "us", "our") operates the BoloVakil platform at [bolovakil.com](https://bolovakil.com). BoloVakil was previously called MeraBakil (merabakil.in). This Privacy Policy explains how we collect, use, store, and protect your personal data in accordance with the Digital Personal Data Protection Act, 2023 (DPDP Act) and applicable Indian laws.
 
-> **Beta notice:** MeraBakil is in open beta. Features, data practices, and this policy may change as we improve the service.
+> **Beta notice:** BoloVakil is in open beta. Features, data practices, and this policy may change as we improve the service.
 
 ## 1. Data we collect
 
@@ -37,7 +37,7 @@ We process your data for:
 
 ## 3. AI processing & third parties
 
-We use third-party services to operate MeraBakil:
+We use third-party services to operate BoloVakil:
 
 | Provider | Purpose |
 |----------|---------|
@@ -62,7 +62,7 @@ We use **browser local storage** for:
 
 We also use **cookies** for optional analytics and advertising measurement:
 
-- **Google** sets analytics and advertising cookies (for example Google Analytics `_ga` and the Google Ads click cookie `_gcl_aw`). Because MeraBakil operates under India's DPDP Act, these are **enabled by default**; choosing **"Necessary only"** switches Google Consent Mode to deny analytics and advertising storage.
+- **Google** sets analytics and advertising cookies (for example Google Analytics `_ga` and the Google Ads click cookie `_gcl_aw`). Because BoloVakil operates under India's DPDP Act, these are **enabled by default**; choosing **"Necessary only"** switches Google Consent Mode to deny analytics and advertising storage.
 - **Microsoft Clarity** sets first-party cookies (`_clck`, `_clsk`) to recognise a returning visit, but **only after you choose "Accept all"**. Until you choose, and if you choose "Necessary only", Clarity runs without cookies and cannot link your visits together. If you later decline, we instruct Clarity to erase these cookies.
 
 You can change your choice at any time via **Cookie settings** in the site footer, and clear local storage and cookies via your browser settings, which will sign you out.
@@ -93,13 +93,13 @@ We implement industry-standard measures including encrypted passwords (Argon2), 
 
 ## 8. Children
 
-MeraBakil is not intended for users under 18 years of age. We do not knowingly collect data from children.
+BoloVakil is not intended for users under 18 years of age. We do not knowingly collect data from children.
 
 ## 9. Grievance Officer
 
 In accordance with the DPDP Act, you may contact our Grievance Officer:
 
-- **Email:** admin@merabakil.in
+- **Email:** admin@bolovakil.com
 - **Response time:** within 30 days of receipt
 
 ## 10. Changes to this policy
@@ -108,4 +108,4 @@ We will update this page when our practices change. Material changes will be com
 
 ## 11. Contact
 
-For privacy-related questions: **admin@merabakil.in**
+For privacy-related questions: **admin@bolovakil.com** (BoloVakil Pvt. Ltd.)

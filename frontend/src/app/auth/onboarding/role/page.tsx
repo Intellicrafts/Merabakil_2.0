@@ -56,7 +56,7 @@ function RoleOnboardingForm() {
   return (
     <AuthLayout
       title="Choose your account type"
-      subtitle="Tell us how you'll use MeraBakil. You can refine your profile later."
+      subtitle="Tell us how you'll use BoloVakil. You can refine your profile later."
     >
       <div className="mb-5 flex items-center gap-3.5 rounded-2xl border border-black/[0.07] bg-slate-50/80 px-3.5 py-3 dark:border-white/10 dark:bg-white/[0.04]">
         <ProfileAvatar src={context.picture} name={context.full_name} className="h-14 w-14" />

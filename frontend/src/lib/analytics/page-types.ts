@@ -2,7 +2,7 @@ export function resolvePageType(pathname: string): string {
   if (pathname === "/") return "marketing_landing";
   if (pathname === "/login" || pathname === "/register") return "auth";
   if (pathname.startsWith("/auth/onboarding")) return "onboarding";
-  if (pathname === "/mera-vakil") return "ai_chat";
+  if (pathname === "/saarthi") return "ai_chat";
   if (pathname === "/dashboard") return "dashboard";
   if (pathname === "/lawyer-marketplace") return "marketplace";
   if (pathname.startsWith("/appointments")) return "appointments";

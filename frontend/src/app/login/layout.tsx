@@ -2,7 +2,7 @@ import { pageMetadata } from "@/lib/site-metadata";
 
 export const metadata = pageMetadata({
   title: "Sign In",
-  description: "Sign in to your MeraBakil account to access Saarthi, research, documents, and the advocate marketplace.",
+  description: "Sign in to your BoloVakil account to access Saarthi, research, documents, and the advocate marketplace.",
   path: "/login",
   noIndex: true,
 });

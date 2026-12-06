@@ -40,12 +40,12 @@ async def main() -> int:
         print("\nWarnings:")
         for w in warnings:
             print(f"  - {w}")
-        print("\nSee docs/EMAIL_DELIVERABILITY.md for Google Workspace + DNS setup.")
+        print("\nSee docs/EMAIL_DELIVERABILITY.md for mailbox + DNS setup.")
 
     subject, html, text = login_otp_email(
         "Test User",
         "123456",
-        frontend_url="https://merabakil.in",
+        frontend_url="https://bolovakil.com",
     )
 
     print(f"\nSending test email to {recipient} ...")

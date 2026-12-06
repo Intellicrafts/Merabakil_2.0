@@ -82,7 +82,7 @@ Opt-out, mirroring GA4's posture for India (DPDP Act, not GDPR):
 | "Necessary only" | `consentv2` denied **and** `clarity("consent", false)` → existing cookies erased, tracking halts until consent is granted again. |
 
 Both `ad_Storage` and `analytics_Storage` follow the single banner choice, matching
-`updateConsentMode()` in `consent-bridge.ts` — MeraBakil runs Google Ads, so "Accept
+`updateConsentMode()` in `consent-bridge.ts` — BoloVakil runs Google Ads, so "Accept
 all" must grant advertising signals too. If those signals are ever split apart in the
 gtag mapping, split them in `clarityConsent()` as well.
 

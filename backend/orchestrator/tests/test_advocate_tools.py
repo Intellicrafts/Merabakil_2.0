@@ -59,7 +59,7 @@ def test_matches_are_presented_neutrally_with_reasons():
 
 
 def test_no_match_and_elsewhere_are_said_plainly():
-    assert "No verified advocate on MeraBakil handles Property in Gurugram, Haryana" in format_matches(
+    assert "No verified advocate on BoloVakil handles Property in Gurugram, Haryana" in format_matches(
         {"case": CASE, "scope": "none", "advocates": []}
     )
     assert "not in the user's area" in format_matches({"case": CASE, "scope": "other", "advocates": [ADV]})

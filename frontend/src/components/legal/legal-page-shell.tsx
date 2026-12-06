@@ -13,9 +13,9 @@ export function LegalPageShell({ markdown }: LegalPageShellProps) {
     <div className="min-h-screen bg-background">
       <header className="app-topbar sticky top-0 z-50 border-b border-black/[0.06] dark:border-white/10">
         <div className="mx-auto flex h-16 max-w-3xl items-center justify-between px-4 md:px-6">
-          <Link href="/" className="brand-lockup-tight flex items-center" aria-label="Mera Bakil home">
+          <Link href="/" className="brand-lockup-tight flex items-center" aria-label="BoloVakil home">
             <BrandLogo variant="mark" className="h-8 w-8" />
-            <span className="font-semibold tracking-tight">MeraBakil</span>
+            <span className="font-semibold tracking-tight">BoloVakil</span>
           </Link>
           <nav className="flex items-center gap-4 text-sm text-muted-foreground">
             <Link href="/privacy" className="hover:text-foreground">

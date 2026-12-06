@@ -22,7 +22,7 @@ export function BrandLockup({
         <Link
           href="/dashboard"
           className="brand-lockup-tight flex min-w-0 items-center rounded-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-black/15 focus-visible:ring-offset-2"
-          aria-label="MeraBakil home"
+          aria-label="BoloVakil home"
         >
           <BrandLogo variant="mark" className="brand-mark-nav h-9 w-9 sm:h-[2.375rem] sm:w-[2.375rem]" />
           <Wordmark subtitle="Your Legal Journey, Simplified" />
@@ -54,7 +54,7 @@ export function BrandLockup({
           <Link
             href="/dashboard"
             className="min-w-0 rounded-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-black/15"
-            aria-label="MeraBakil home"
+            aria-label="BoloVakil home"
           >
             <Wordmark subtitle={pageTitle || `Back to ${back.label}`} />
           </Link>
@@ -67,7 +67,7 @@ export function BrandLockup({
 function Wordmark({ subtitle }: { subtitle: string }) {
   return (
     <div className="min-w-0">
-      <p className="truncate text-[13px] font-semibold leading-none tracking-tight">MeraBakil</p>
+      <p className="truncate text-[13px] font-semibold leading-none tracking-tight">BoloVakil</p>
       <p className="mt-1 hidden truncate text-[10px] leading-snug text-muted-foreground sm:block">{subtitle}</p>
     </div>
   );

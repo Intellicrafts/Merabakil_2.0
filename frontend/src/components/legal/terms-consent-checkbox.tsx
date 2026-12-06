@@ -43,7 +43,7 @@ export function TermsConsentCheckbox({
         </span>
       </label>
       <p className="text-[11px] leading-relaxed text-muted-foreground/80">
-        MeraBakil provides informational AI guidance only. It is not a substitute for advice from a licensed
+        BoloVakil provides informational AI guidance only. It is not a substitute for advice from a licensed
         advocate.
       </p>
     </div>

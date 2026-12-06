@@ -1,4 +1,4 @@
-name: Build & Deploy — merabakil.in
+name: Build & Deploy — bolovakil.com
 
 on:
   push:
@@ -92,7 +92,7 @@ jobs:
 
   # ── 2. Deploy to EC2 ─────────────────────────────────────────────────────
   deploy:
-    name: Deploy to merabakil.in
+    name: Deploy to bolovakil.com
     needs: [build, build-frontend]
     runs-on: ubuntu-latest
 

@@ -84,8 +84,8 @@ class StorageSettings(BaseSettings):
     model_config = _BASE_CONFIG
 
     gcs_project: str | None = None
-    gcs_bucket: str = "merabakil-documents"        # private: documents + extracted text + ingested files
-    gcs_public_bucket: str = "merabakil-public"     # avatars / profile photos (served via signed URLs)
+    gcs_bucket: str = "bolovakil-documents"        # private: documents + extracted text + ingested files
+    gcs_public_bucket: str = "bolovakil-public"     # avatars / profile photos (served via signed URLs)
     signed_url_ttl: int = 604800                    # 7 days
     local_root: str = "data/uploads"                # dev-only fallback base dir
 
@@ -122,13 +122,13 @@ class LLMSettings(BaseSettings):
 class SmtpSettings(BaseSettings):
     model_config = _BASE_CONFIG
 
-    smtp_host: str = "smtp.gmail.com"
+    smtp_host: str = "smtpout.secureserver.net"  # GoDaddy Professional Email
     smtp_port: int = 587
     smtp_username: str = ""
     smtp_password: str = ""
-    smtp_from_email: str = "notifications@merabakil.in"
-    smtp_from_name: str = "MeraBakil"
-    smtp_reply_to: str = "admin@merabakil.in"
+    smtp_from_email: str = "admin@bolovakil.com"  # must be the SMTP mailbox or its alias
+    smtp_from_name: str = "BoloVakil"
+    smtp_reply_to: str = "admin@bolovakil.com"
     smtp_enabled: bool = False
 
     def from_domain(self) -> str:
@@ -170,7 +170,7 @@ class CommonSettings(BaseSettings):
     billing_internal_secret: str = "change-me"
     chatbot_query_fee_inr: str = "0.10"
     case_service_url: str = "http://localhost:8011"
-    frontend_url: str = "https://merabakil.in"
+    frontend_url: str = "https://bolovakil.com"
 
     security: SecuritySettings = Field(default_factory=SecuritySettings)
     postgres: PostgresSettings = Field(default_factory=PostgresSettings)

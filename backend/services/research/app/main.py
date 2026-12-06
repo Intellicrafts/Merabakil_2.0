@@ -43,7 +43,7 @@ app = FastAPI(
 )
 
 app.add_middleware(RequestContextMiddleware)
-_origins = {settings.frontend_url.rstrip("/"), "https://merabakil.in", "https://www.merabakil.in"}
+_origins = {settings.frontend_url.rstrip("/"), "https://bolovakil.com", "https://www.bolovakil.com"}
 if settings.environment.lower() != "production":
     _origins |= {"http://localhost:3000", "http://127.0.0.1:3000"}
 app.add_middleware(

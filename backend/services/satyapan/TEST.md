@@ -195,7 +195,7 @@ curl -X POST http://localhost:8007/api/v1/verify \
 
 Once deployed, advocates can verify from their profile page without using curl:
 
-1. Log in as an advocate at merabakil.in.
+1. Log in as an advocate at bolovakil.com.
 2. Go to **Profile → My Profile**.
 3. Enter a valid enrollment number in the **Bar Council ID** field.
 4. Click **Verify**.

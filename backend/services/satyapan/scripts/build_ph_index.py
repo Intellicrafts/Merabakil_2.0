@@ -35,7 +35,7 @@ from app.services.roll_index.punjab_haryana import (  # noqa: E402
 )
 
 URLS_FILE = os.path.join(os.path.dirname(__file__), "..", "app", "core", "urls.yaml")
-HEADERS = {"User-Agent": "MeraBakil-Satyapan/1.0 (advocate verification; contact: support@merabakil.in)"}
+HEADERS = {"User-Agent": "BoloVakil-Satyapan/1.0 (advocate verification; contact: support@bolovakil.com)"}
 
 
 async def _get(client: httpx.AsyncClient, url: str, attempts: int = 3) -> bytes:
