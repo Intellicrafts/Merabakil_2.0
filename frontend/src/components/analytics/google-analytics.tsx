@@ -48,6 +48,10 @@ function initScript(): string {
       functionality_storage: 'granted',
       security_storage: 'granted'
     });
+    // The site sends its own page_view (with page_type). Newer Google tags ignore
+    // config's send_page_view:false unless it is also set before the tag starts,
+    // which otherwise counts every full page load twice.
+    gtag('set', 'send_page_view', false);
     gtag('js', new Date());
     // Same rule as analyticsUrl(): only attribution params, so GA4's automatic
     // events (site search, history page views) never see e.g. a ?q= question.
