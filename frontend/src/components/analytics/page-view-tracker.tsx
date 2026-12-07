@@ -56,9 +56,9 @@ export function PageViewTracker() {
     if (user) {
       const role = primaryRole(user.roles);
       claritySetTag("user_role", role);
-      void hashUserId(user.user_id).then((hashed) =>
-        clarityIdentify(hashed, undefined, pathname, role),
-      );
+      void hashUserId(user.user_id).then((hashed) => {
+        if (hashed) clarityIdentify(hashed, undefined, pathname, role);
+      });
     }
 
     trackPageView({

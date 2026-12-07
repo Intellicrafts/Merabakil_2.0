@@ -9,6 +9,8 @@ import { ResearchLivePipeline } from "@/components/research/research-live-pipeli
 import { ResearchQueryDock } from "@/components/research/research-query-dock";
 import { ResearchSourcesPanel } from "@/components/research/research-sources-panel";
 import { Skeleton } from "@/components/ui/skeleton";
+import { AnalyticsEvents, bucketCount, bucketLatency, track } from "@/lib/analytics";
+import { lengthBucket } from "@/lib/analytics/question-funnel";
 import { streamResearch } from "@/lib/api";
 import { consumeResearchPrefill } from "@/lib/prefill-store";
 import { loadResearchHistory, saveResearchHistory } from "@/lib/research-history";
@@ -73,6 +75,13 @@ export default function ResearchPage() {
     setStatusMessage("Understanding your question…");
     setIsStreaming(true);
 
+    // Categories only — the question text never goes to analytics.
+    const startedAt = performance.now();
+    track(AnalyticsEvents.RESEARCH_QUERY_STARTED, {
+      length_bucket: lengthBucket(q.length),
+      filter_applied: Boolean(jurisdiction.trim()),
+    });
+
     let answered: ResearchResponse | null = null;
     try {
       const data = await streamResearch(
@@ -105,6 +114,12 @@ export default function ResearchPage() {
       }
 
       answered = data;
+      track(AnalyticsEvents.RESEARCH_QUERY_COMPLETED, {
+        response_status: "success",
+        latency_bucket: bucketLatency(performance.now() - startedAt),
+        has_citations: (data.citations?.length ?? 0) > 0,
+        result_count_bucket: bucketCount(data.sources?.length ?? 0),
+      });
       setResult(data);
       setStreamedAnswer(data.answer);
       setHistory(saveResearchHistory(data.query));
@@ -112,6 +127,10 @@ export default function ResearchPage() {
       setStatusMessage(null);
     } catch (err) {
       if (controller.signal.aborted) return;
+      track(AnalyticsEvents.RESEARCH_QUERY_COMPLETED, {
+        response_status: "error",
+        latency_bucket: bucketLatency(performance.now() - startedAt),
+      });
       setError(err instanceof Error ? err.message : "Research failed");
       setActiveStage(null);
       setStatusMessage(null);

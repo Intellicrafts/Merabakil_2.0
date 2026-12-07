@@ -82,6 +82,12 @@ export function BookingProposalCard({
         booking_status: confirmed ? "confirmed" : "requested",
         price_bucket: bucketAmount(proposal.amount_due ?? 0),
       });
+      // Every booking counts once as appointment_booked (the booking form sends its own).
+      track(AnalyticsEvents.APPOINTMENT_BOOKED, {
+        booking_source: "ai_match",
+        appointment_mode: proposal.time_slot.toLowerCase() === "immediate" ? "immediate" : "scheduled",
+        booking_status: confirmed ? "confirmed" : "requested",
+      });
     } catch (err) {
       setState("idle");
       setError(t("chat.bookFailed").replace("{reason}", (err as Error).message || ""));

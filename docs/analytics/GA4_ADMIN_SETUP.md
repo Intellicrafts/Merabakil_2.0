@@ -62,24 +62,45 @@ docker compose -f infrastructure/docker-compose.yml exec auth alembic upgrade he
 ## 5. How consent + tag loading works
 
 - **gtag.js loads** when `NEXT_PUBLIC_GA_ENABLED=true` (Google can detect the tag).
-- **Consent Mode v2** defaults to `analytics_storage: denied` until the user clicks **Accept all**.
-- **Custom events** only fire after consent (`track()` checks `legalos.consent`).
+- **Consent Mode v2** defaults to `granted` (opt-out, as the Privacy Policy states under the DPDP Act).
+  Choosing **Necessary only** sets analytics and ad storage to `denied`.
+- **Custom events** stop once a visitor declines (`track()` checks `legalos.consent`).
 - Do **not** paste the manual GTM snippet into `layout.tsx` — it bypasses consent.
 
-## 6. Recommended GA4 settings
+## 6. Property settings (BoloVakil, property 567842631)
+
+Owned by **admin@bolovakil.com**. Applied through the Analytics Admin API (see `ga_setup.py`
+in the migration notes) and checkable in Admin:
 
 | Setting | Value |
 |---------|-------|
-| Google signals | Off |
-| Ads personalization | Off |
-| Data retention | 14 months |
-| Internal traffic filter | Add office/VPN IPs |
+| Property name / time zone / currency | BoloVakil · Asia/Kolkata · INR |
+| Web stream | "BoloVakil web", `https://bolovakil.com` |
+| Data retention | 14 months, reset on new activity |
+| Enhanced measurement | Scrolls, outbound clicks, video, file downloads **on**; **Site search off**, **page changes based on browser history off** (the app sends its own page views and never sends search terms), form interactions off |
+| Google signals | On — the site enables signals for Google Ads remarketing |
+| Key events | `signup_completed`, `appointment_booked`, `question_submitted`, `listing_published` |
 
-## 7. Custom dimensions (optional)
+## 7. Custom definitions
 
-Register event parameters as custom dimensions if needed in reports:
+Registered parameters appear in reports **from the day they are registered** (no backfill).
 
-- `page_type`, `account_type`, `signup_method`, `booking_source`, `cta_location`
+**Event-scoped dimensions (45 of 50):** `entry_point`, `is_guest`, `practice_area`, `best_location`,
+`location_match`, `booking_source`, `booking_status`, `appointment_mode`, `booking_step`,
+`price_bucket`, `response_status`, `error_code`, `error_type`, `latency_bucket`, `ttft_bucket`,
+`has_citations`, `has_attachment`, `message_count_bucket`, `session_type`, `interaction_type`,
+`length_bucket`, `example_topic`, `lang`, `source`, `reason`, `limit_type`, `trigger`, `page_type`,
+`cta_location`, `cta_type`, `destination`, `feature_name`, `account_type`, `signup_method`,
+`method`, `document_feature`, `file_type_category`, `processing_status`, `result_count_bucket`,
+`filter_type`, `filter_applied`, `profile_type`, `setup_step`, `prompt_kind`, `consultation_mode`.
+
+**User-scoped dimension:** `user_type`.
+
+**Event-scoped metrics:** `position`, `chats_used`, `voice_seconds_used`, `fields_changed_count`.
+
+Not registered (still sent, available in DebugView/BigQuery): `consultation_type`, `payment_type`,
+`room_duration_bucket`, `ended_by`, `file_size_bucket`, `profile_strength`, `voice_supported`,
+`duration_bucket`, `completion_status`, `consultation_action`, `sort_type`.
 
 ## 8. UTM conventions
 
@@ -92,8 +113,10 @@ Register event parameters as custom dimensions if needed in reports:
 
 1. Deploy with GA env vars set and rebuild frontend.
 2. Open site in incognito → click **Accept all**.
-3. DevTools → Network → filter `gtag` → confirm `G-XXXXXXXXXX` loads.
-4. GA4 → Admin → **DebugView** — walk signup → Saarthi → marketplace booking funnel.
+3. Add `?ga_debug=1` to the URL once (e.g. `https://bolovakil.com/?ga_debug=1`) — events then
+   carry `debug_mode` and appear in DebugView; `?ga_debug=0` turns it off.
+4. DevTools → Network → filter `collect` → confirm requests carry `tid=G-…` (the BoloVakil ID).
+5. GA4 → Admin → **DebugView** — walk signup → Saarthi → marketplace booking funnel.
 
 Google's "Test your website" in Tag Manager may still show "not detected" if the crawler does not accept cookies; **DebugView** is the reliable check.
 

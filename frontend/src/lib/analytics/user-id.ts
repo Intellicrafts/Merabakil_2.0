@@ -1,7 +1,8 @@
-/** SHA-256 hash of user_id UUID for GA4 user_id — never send raw email/name. */
+/** SHA-256 of the user id for GA4/Clarity — never the raw id, email or name. Returns ""
+ *  when hashing isn't available (non-HTTPS pages); callers then skip identifying the user. */
 export async function hashUserId(userId: string): Promise<string> {
   if (typeof window === "undefined" || !window.crypto?.subtle) {
-    return userId;
+    return "";
   }
   const data = new TextEncoder().encode(userId);
   const hash = await window.crypto.subtle.digest("SHA-256", data);

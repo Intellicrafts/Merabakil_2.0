@@ -100,9 +100,11 @@ export async function setAnalyticsUser(userId: string, role?: string): Promise<v
   if (typeof window === "undefined") return;
   if (!hasAnalyticsConsent()) return;
   const hashed = await hashUserId(userId);
+  if (!hashed) return;
 
   if (GA_ENABLED && GA_MEASUREMENT_ID) {
-    gtag("config", GA_MEASUREMENT_ID, { user_id: hashed });
+    // send_page_view: false — a repeated config call would otherwise count a second page view.
+    gtag("config", GA_MEASUREMENT_ID, { user_id: hashed, send_page_view: false });
   }
 
   clarityIdentify(hashed, undefined, window.location.pathname, role);
@@ -119,7 +121,7 @@ export function setUserType(type: UserType): void {
 
 export function clearAnalyticsUser(): void {
   if (!GA_ENABLED || !GA_MEASUREMENT_ID || typeof window === "undefined") return;
-  gtag("config", GA_MEASUREMENT_ID, { user_id: undefined });
+  gtag("config", GA_MEASUREMENT_ID, { user_id: undefined, send_page_view: false });
 }
 
 /** Utility buckets — never pass raw counts that could identify users. */

@@ -385,7 +385,7 @@ function AssistantBubble({
               )}
               {appointment && <AppointmentConfirmationCard appointment={appointment} />}
               {(draft || draftLoading) && (
-                <DraftDocumentCard draft={draft} loading={draftLoading} />
+                <DraftDocumentCard draft={draft} loading={draftLoading} fresh={fresh} />
               )}
 
               {research.disclaimer && (

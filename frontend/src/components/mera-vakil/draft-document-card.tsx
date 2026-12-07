@@ -1,10 +1,11 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Check, Copy, Download, FileText } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
+import { AnalyticsEvents, track } from "@/lib/analytics";
 import { CLARITY_MASK } from "@/lib/analytics/clarity-mask";
 import { downloadPdf, downloadTxt } from "@/lib/draft-utils";
 import type { DraftPayload } from "@/lib/types";
@@ -22,10 +23,29 @@ const DOC_TYPE_LABELS: Record<string, string> = {
 interface DraftDocumentCardProps {
   draft?: DraftPayload;
   loading?: boolean;
+  /** True for a draft that just arrived (not one reloaded from history) — for analytics. */
+  fresh?: boolean;
 }
 
-export function DraftDocumentCard({ draft, loading }: DraftDocumentCardProps) {
+export function DraftDocumentCard({ draft, loading, fresh = false }: DraftDocumentCardProps) {
   const [copied, setCopied] = useState(false);
+  const tracked = useRef(false);
+
+  // The document type only — never the title or content.
+  useEffect(() => {
+    if (!fresh || !draft || tracked.current) return;
+    tracked.current = true;
+    track(AnalyticsEvents.DOCUMENT_GENERATED, { document_feature: draft.document_type || "general" });
+  }, [fresh, draft]);
+
+  function handleDownload() {
+    if (!draft) return;
+    downloadPdf(draft.title, draft.content);
+    track(AnalyticsEvents.DOCUMENT_DOWNLOADED, {
+      document_feature: draft.document_type || "general",
+      file_type_category: "pdf",
+    });
+  }
 
   const label = draft ? (DOC_TYPE_LABELS[draft.document_type] ?? "Legal Document") : "Legal Document";
 
@@ -83,7 +103,7 @@ export function DraftDocumentCard({ draft, loading }: DraftDocumentCardProps) {
             variant="ghost"
             size="sm"
             className="h-7 w-7 rounded-lg p-0 text-muted-foreground hover:text-foreground"
-            onClick={() => downloadPdf(draft.title, draft.content)}
+            onClick={handleDownload}
             title="Download PDF"
           >
             <Download className="h-3.5 w-3.5" />
