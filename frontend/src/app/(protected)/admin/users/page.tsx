@@ -40,7 +40,6 @@ import {
   adminVerifyLawyer,
   listUsers,
 } from "@/lib/api";
-import { BAR_COUNCILS, detectBarCouncil } from "@/lib/bar-councils";
 import { describeMissing } from "@/lib/listing-status";
 import type { AuthUser, LawyerMatchResult, VerifyResult, WalletBalance } from "@/lib/types";
 import { cn } from "@/lib/utils";
@@ -256,7 +255,6 @@ interface UserDetailSheetProps {
 function UserDetailSheet({ user, open, onClose, onUserUpdated }: UserDetailSheetProps) {
   const [mounted, setMounted] = useState(false);
   const [adjustOpen, setAdjustOpen] = useState(false);
-  const [verifyState, setVerifyState] = useState("");
   const [verifyResult, setVerifyResult] = useState<VerifyResult | null>(null);
   const queryClient = useQueryClient();
   const { toast } = useToast();
@@ -279,7 +277,7 @@ function UserDetailSheet({ user, open, onClose, onUserUpdated }: UserDetailSheet
 
   // reset verify state when drawer closes or user changes
   useEffect(() => {
-    if (!open) { setVerifyResult(null); setVerifyState(""); }
+    if (!open) setVerifyResult(null);
   }, [open, user?.user_id]);
 
   const { data: wallet, isLoading: walletLoading } = useQuery<WalletBalance>({
@@ -295,15 +293,8 @@ function UserDetailSheet({ user, open, onClose, onUserUpdated }: UserDetailSheet
     retry: false,
   });
 
-  // Pre-fill the council from the enrolment number (admins can override for unusual formats).
-  useEffect(() => {
-    if (lawyer?.bar_council_id && !verifyState) {
-      setVerifyState(detectBarCouncil(lawyer.bar_council_id));
-    }
-  }, [lawyer?.bar_council_id]);
-
   const verifyMutation = useMutation({
-    mutationFn: () => adminVerifyLawyer(lawyer!.id, verifyState || undefined),
+    mutationFn: () => adminVerifyLawyer(lawyer!.id),
     onSuccess: (result) => {
       setVerifyResult(result);
       refetchLawyer();
@@ -573,28 +564,16 @@ function UserDetailSheet({ user, open, onClose, onUserUpdated }: UserDetailSheet
                       </div>
                     )}
 
-                    {/* State selector + verify button */}
+                    {/* Verify — the State Bar Council is detected from the enrolment number. */}
                     {lawyer.bar_council_id && (
-                      <div className="flex gap-2">
-                        <select
-                          value={verifyState}
-                          onChange={(e) => setVerifyState(e.target.value)}
-                          className="flex-1 rounded-xl border border-black/[0.08] bg-white px-3 py-2 text-sm text-foreground dark:border-white/10 dark:bg-zinc-900"
-                        >
-                          <option value="">Auto-detect state</option>
-                          {BAR_COUNCILS.map((c) => (
-                            <option key={c.value} value={c.value}>{c.label}</option>
-                          ))}
-                        </select>
-                        <Button
-                          size="sm"
-                          className="shrink-0 rounded-xl"
-                          disabled={verifyMutation.isPending}
-                          onClick={() => verifyMutation.mutate()}
-                        >
-                          {verifyMutation.isPending ? "Verifying…" : "Verify"}
-                        </Button>
-                      </div>
+                      <Button
+                        size="sm"
+                        className="rounded-xl"
+                        disabled={verifyMutation.isPending}
+                        onClick={() => verifyMutation.mutate()}
+                      >
+                        {verifyMutation.isPending ? "Verifying…" : "Verify enrolment"}
+                      </Button>
                     )}
 
                     {!lawyer.bar_council_id && (
