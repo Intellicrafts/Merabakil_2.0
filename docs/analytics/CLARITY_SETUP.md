@@ -4,7 +4,8 @@ Session replay, heatmaps, rage/dead-click detection. Runs alongside GA4 as a sec
 behind the same `track()` dispatcher, so every instrumented event appears in both tools
 under the same name.
 
-- **Project ID:** `ymwz3ie02u`
+- **Project ID:** `zqhlrb0cvn` ("BoloVakil", owned by admin@bolovakil.com, since 2026-12-09)
+- **Previous project:** `ymwz3ie02u` (MeraBakil, admin@merabakil.in) — history only
 - **Dashboard:** https://clarity.microsoft.com/
 
 ---
@@ -33,10 +34,11 @@ Both must be present in **five** places or the tag ships dead:
 
 These are **not** in code and must be set once by a project admin.
 
-### Cookie consent — must be ON
-**Settings → Cookie consent → require consent.**
-Without this, Clarity ignores the `consentv2` signal the app sends and sets cookies
-regardless of the user's banner choice. This is the single most important setting.
+### Cookies — must be OFF by default
+**Settings → Setup → Cookies: OFF.** Clarity has no "require consent" switch; turning
+Cookies off is how a project requires consent. Visitors then stay cookieless until the app
+sends `consentv2` with `analytics_Storage: "granted"` ("Accept all"). With Cookies on,
+Clarity sets cookies regardless of the banner. This is the single most important setting.
 
 ### Masking mode — Balanced
 **Settings → Masking → Balanced** (the default). Masks numbers and email addresses
@@ -66,7 +68,9 @@ second net that applies without a rebuild and covers anything the code pass miss
 > applied retroactively.
 
 ### Other
-- **IP masking:** on.
+- **IP addresses:** Clarity has no IP-masking switch (the "IP blocking" page only excludes
+  visits from listed addresses — leave it empty).
+- **Google Analytics integration:** connected to the GA4 property "BoloVakil" (G-YG21JM38NL).
 - Clarity must not be used on sites targeting under-18s (Microsoft policy).
 
 ---
@@ -79,7 +83,8 @@ Opt-out, mirroring GA4's posture for India (DPDP Act, not GDPR):
 |---|---|
 | Undecided (banner not answered) | Tag loads. `consentv2` sent with `analytics_Storage: "denied"` → Clarity runs **cookieless**, one id per page view. Recording still happens. |
 | "Accept all" | `consentv2` with `analytics_Storage: "granted"` → cookies set, sessions stitched across pages. |
-| "Necessary only" | `consentv2` denied **and** `clarity("consent", false)` → existing cookies erased, tracking halts until consent is granted again. |
+| "Necessary only" (when chosen) | `consentv2` denied **and** `clarity("consent", false)`, and `_clck`/`_clsk` are deleted → tracking halts. |
+| "Necessary only" (later visits) | The tag is **not loaded at all** (the inline loader checks `legalos.consent` first) and any leftover Clarity cookies are deleted. Choosing "Accept all" later loads the tag in the same visit. |
 
 Both `ad_Storage` and `analytics_Storage` follow the single banner choice, matching
 `updateConsentMode()` in `consent-bridge.ts` — BoloVakil runs Google Ads, so "Accept
@@ -165,13 +170,14 @@ Local, with `NEXT_PUBLIC_CLARITY_*` set in `frontend/.env.local` and `npm run de
 
 ```js
 typeof window.clarity === "function"                    // true
-document.querySelectorAll('[data-clarity-mask]').length // > 0 on /mera-vakil, /wallet, /login
+document.querySelectorAll('[data-clarity-mask]').length // > 0 on /saarthi, /wallet, /login
 ```
 
-Network tab filtered to `clarity.ms`: `tag/ymwz3ie02u` returns 200 and collector beacons fire.
+Network tab filtered to `clarity.ms`: `tag/zqhlrb0cvn` returns 200 and collector beacons fire.
 
 Consent: clear `localStorage["legalos.consent"]` → banner appears → "Accept all" sets
-`_clck`/`_clsk` cookies; "Necessary only" erases them.
+`_clck`/`_clsk` cookies; "Necessary only" erases them, and on the next page load no
+request to `clarity.ms` is made at all.
 
 Dashboard (2–10 min lag): **Settings → Setup** shows "receiving data"; open a recording
 and confirm chat, wallet figures and OTP fields render as `•`/`▪`/`▫`.
@@ -180,7 +186,7 @@ Production build — prove the build arg reached the image:
 
 ```bash
 docker compose -f infrastructure/docker-compose.prod.yml build frontend
-grep -r ymwz3ie02u frontend/.next/static | head
+grep -r zqhlrb0cvn frontend/.next/static | head
 ```
 
 ### Known post-deploy check
